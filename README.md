@@ -24,9 +24,9 @@ Everything lives at the top of `app.js`:
 
 The Pricing page is built by `pricing.js` (styles in `pricing.css`). Everything you'd edit is at the top of that file:
 
-- `PRICING`: the base-site price (Bs 3,500) and the exchange rate used for the US$ view. Update the rate every few months.
+- `PRICING`: the base-site price (Bs 2,499) and the exchange rate used for the US$ view. Update the rate every few months.
 - `PACKAGES`: the three packages (Presence, Growth, Flagship): price, delivery time, what's included, the four or five highlights shown on each card, and which case study each one links to.
-- `ADDONS`: every build-your-own add-on, with its price in bolivianos (`monthly` for recurring fees, `qty` for ones that can be added more than once) and one line that sells it. `popular: true` puts it on the "Popular" tab the list opens on.
+- `ADDONS`: every build-your-own add-on, with its price in bolivianos (`monthly` for recurring fees, `qty` for ones that can be added more than once) and, in English and Spanish: its name, what it does, the problem it fixes, and an example. Set `ex` to a project slug when one of your live sites does it: the card then shows "Real example" with a "See it live" link. Without `ex` the example is shown as "Picture this". `popular: true` puts it on the "Popular" tab the list opens on.
 - `CARE`: the monthly care plans.
 - `C` and `CALC_FIELDS`: the savings calculator's starting values and slider ranges (average sale, extra customers a month, hours a week spent on repeat questions, value of an hour). It shows extra sales, time saved, how fast the chosen package pays for itself and the first-year return.
 - `CLIENTS`: the names in the "Trusted by" strip.

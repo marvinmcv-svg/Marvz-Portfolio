@@ -8,7 +8,7 @@
 
 const PRICING = {
   fx: 11.65, // Bs per US$, used only for the US$ view. Check it every few months.
-  base: 3500, // Base site: up to 5 pages, built for phones, fast
+  base: 2499, // Base site: up to 5 pages, built for phones, fast
 };
 
 // "popular" is the tab the list opens on; it shows the add-ons marked popular.
@@ -22,65 +22,182 @@ const CATS = {
   ops: { en: "Domain & email", es: "Dominio y correo" },
 };
 
-// [name, one line that sells it]. price = one-time Bs, monthly = Bs a month, qty = can be added more than once.
+// Each add-on: [name, what it does, the problem it fixes, an example].
+// ex: slug of a live project in PROJECTS that does this (shown as "Real example" with a link).
+// No ex: the example is a scenario, shown as "Picture this".
+// price = one-time Bs, monthly = Bs a month, qty = can be added more than once.
 const ADDONS = [
-  { id: "whatsapp", cat: "sales", price: 900, popular: true,
-    en: ["WhatsApp orders & bookings", "Customers send their order or booking to your WhatsApp, already written out."],
-    es: ["Pedidos y reservas por WhatsApp", "Tus clientes te mandan el pedido o la reserva por WhatsApp, ya escrito."] },
-  { id: "qr", cat: "sales", price: 1900, popular: true,
-    en: ["QR & card payments", "Get paid online with QR Simple, cards and wallets. Gateway fees apply."],
-    es: ["Cobros con QR y tarjeta", "Cobra online con QR Simple, tarjeta y billeteras. Aplican comisiones de la pasarela."] },
-  { id: "shop", cat: "sales", price: 3500, popular: true,
-    en: ["Online store", "Up to 50 products with a cart. Customers check out by WhatsApp or QR."],
-    es: ["Tienda online", "Hasta 50 productos con carrito. El cliente compra por WhatsApp o QR."] },
-  { id: "booking", cat: "sales", price: 1800, popular: true,
-    en: ["Online booking", "Customers pick a time, you get the booking, and they get a reminder."],
-    es: ["Reservas online", "El cliente elige el horario, tú recibes la reserva y él recibe un recordatorio."] },
-  { id: "lang", cat: "reach", price: 700, qty: true,
-    en: ["Extra language", "English, Portuguese and more, each fully translated and ready for Google."],
-    es: ["Idioma adicional", "Inglés, portugués y más, cada uno traducido por completo y listo para Google."] },
+  { id: "whatsapp", cat: "sales", price: 900, popular: true, ex: "dyes-grill",
+    en: ["WhatsApp orders & bookings",
+      "One tap sends their order or booking to your WhatsApp, already written out. You just confirm.",
+      "Customers ask “how much?”, wait for your reply, and buy somewhere else.",
+      "D'Yes Grill: customers build their order on the site, pick delivery or pickup, and it lands in WhatsApp ready to cook."],
+    es: ["Pedidos y reservas por WhatsApp",
+      "Con un toque te llega el pedido o la reserva por WhatsApp, ya escrito. Tú solo confirmas.",
+      "El cliente pregunta “¿cuánto cuesta?”, espera tu respuesta y termina comprando en otro lado.",
+      "D'Yes Grill: el cliente arma su pedido en la web, elige delivery o recojo, y le llega a WhatsApp listo para cocinar."] },
+  { id: "qr", cat: "sales", price: 1900, popular: true, ex: "firuwalk",
+    en: ["QR & card payments",
+      "Customers pay by QR Simple, card or wallet the moment they order. Gateway fees apply.",
+      "“I'll transfer later” turns into never, and you spend your day chasing payments.",
+      "FiruWalk: dog owners book a walk and pay by QR in the same flow. No chasing anyone."],
+    es: ["Cobros con QR y tarjeta",
+      "El cliente paga con QR Simple, tarjeta o billetera en el momento en que pide. Aplican comisiones de la pasarela.",
+      "“Te transfiero después” se convierte en nunca, y pasas el día cobrando.",
+      "FiruWalk: el dueño reserva el paseo y paga por QR en el mismo paso. Sin perseguir a nadie."] },
+  { id: "shop", cat: "sales", price: 3500, popular: true, ex: "sarumadi",
+    en: ["Online store",
+      "Up to 50 products with photos, prices and a cart. Customers check out by WhatsApp or QR.",
+      "Your catalog lives in your head and in 200 photos scattered across WhatsApp.",
+      "Sarumadi: hundreds of tools you can search and add to a cart, and the order closes on WhatsApp."],
+    es: ["Tienda online",
+      "Hasta 50 productos con fotos, precios y carrito. El cliente compra por WhatsApp o QR.",
+      "Tu catálogo vive en tu cabeza y en 200 fotos sueltas por WhatsApp.",
+      "Sarumadi: cientos de herramientas para buscar y agregar al carrito, y el pedido se cierra por WhatsApp."] },
+  { id: "booking", cat: "sales", price: 1800, popular: true, ex: "fogo-de-chao",
+    en: ["Online booking",
+      "Customers pick a free slot themselves, you get the booking, and they get a reminder so they actually show up.",
+      "Bookings live in a notebook: double bookings, no-shows, and the phone ringing in the middle of service.",
+      "Fogo de Chão Ventura Sur: guests choose date, time and party size, and the reservation arrives on WhatsApp."],
+    es: ["Reservas online",
+      "El cliente elige un horario libre, tú recibes la reserva y él un recordatorio para que de verdad llegue.",
+      "Las reservas viven en un cuaderno: reservas dobles, gente que no llega y el teléfono sonando en pleno servicio.",
+      "Fogo de Chão Ventura Sur: el comensal elige fecha, hora y número de personas, y la reserva llega a WhatsApp."] },
+  { id: "lang", cat: "reach", price: 700, qty: true, ex: "rosario-travels",
+    en: ["Extra language",
+      "Each language fully translated, with its own address so Google shows it to people in that country.",
+      "Tourists and Brazilian buyers land on your site, can't read it, and leave.",
+      "Rosario Travels runs in six languages, so a traveler from São Paulo or Berlin plans the trip in their own."],
+    es: ["Idioma adicional",
+      "Cada idioma traducido por completo, con su propia dirección para que Google lo muestre en ese país.",
+      "Turistas y compradores brasileños llegan a tu web, no la entienden y se van.",
+      "Rosario Travels funciona en seis idiomas: un viajero de São Paulo o Berlín planea su viaje en el suyo."] },
   { id: "seo", cat: "reach", price: 1100, popular: true,
-    en: ["Local SEO + Google Maps", "Show up when people nearby search for what you sell."],
-    es: ["SEO local + Google Maps", "Aparece cuando la gente cerca de ti busca lo que vendes."] },
+    en: ["Local SEO + Google Maps",
+      "Your Google Business Profile, Maps and pages tuned for “in Santa Cruz” searches, so nearby buyers find you first.",
+      "Someone two blocks away searches for exactly what you sell, and finds your competitor.",
+      "A dental clinic in Equipetrol: “dentist near me” now shows its name, its reviews and a WhatsApp button."],
+    es: ["SEO local + Google Maps",
+      "Tu Perfil de Empresa, Maps y tus páginas ajustadas para búsquedas “en Santa Cruz”, para que los compradores cercanos te encuentren primero.",
+      "Alguien a dos cuadras busca exactamente lo que vendes, y encuentra a tu competencia.",
+      "Una clínica dental en Equipetrol: “dentista cerca de mí” ahora muestra su nombre, sus reseñas y un botón de WhatsApp."] },
   { id: "seoMo", cat: "reach", price: 0, monthly: 900,
-    en: ["Monthly SEO", "Two articles a month, ongoing tuning and a ranking report."],
-    es: ["SEO mensual", "Dos artículos al mes, ajustes continuos y un reporte de posiciones."] },
+    en: ["Monthly SEO",
+      "Two articles a month, ongoing tuning and a report on where you rank.",
+      "You make it onto Google, then slowly slide off page one while competitors keep posting.",
+      "A hardware store publishes “how to choose the right drill” and shows up for people who are about to buy one."],
+    es: ["SEO mensual",
+      "Dos artículos al mes, ajustes continuos y un reporte de dónde apareces.",
+      "Llegas a Google y luego te vas cayendo de la primera página mientras la competencia sigue publicando.",
+      "Una ferretería publica “cómo elegir el taladro correcto” y aparece justo cuando alguien está por comprar uno."] },
   { id: "analytics", cat: "reach", price: 450,
-    en: ["Analytics + Meta Pixel", "See where visitors come from and which ads bring you chats."],
-    es: ["Analítica + Píxel de Meta", "Ve de dónde llegan tus visitas y qué anuncios te traen chats."] },
-  { id: "pages", cat: "content", price: 350, qty: true,
-    en: ["Extra page", "Add pages beyond the five in the base site."],
-    es: ["Página extra", "Suma páginas a las cinco del sitio base."] },
-  { id: "copy", cat: "content", price: 1200,
-    en: ["Professional copywriting", "Five pages of copy written to sell and ready for Google. You don't write a word."],
-    es: ["Redacción profesional", "Cinco páginas de textos que venden, listos para Google. Tú no escribes nada."] },
+    en: ["Analytics + Meta Pixel",
+      "GA4, the Meta Pixel and WhatsApp-click tracking, so you see what turns into chats and cut what doesn't.",
+      "You pay for Facebook and Instagram ads with no idea which ones bring customers.",
+      "A café sees which posts actually bring WhatsApp chats, and moves its ad budget there."],
+    es: ["Analítica + Píxel de Meta",
+      "GA4, el Píxel de Meta y medición de clics a WhatsApp: ves qué se convierte en chats y cortas lo que no.",
+      "Pagas anuncios en Facebook e Instagram sin saber cuáles te traen clientes.",
+      "Un café ve qué publicaciones le traen chats de verdad y mueve su presupuesto de anuncios ahí."] },
+  { id: "pages", cat: "content", price: 350, qty: true, ex: "haras-la-alhambra",
+    en: ["Extra page",
+      "A dedicated page for each service, product line or location, beyond the five in the base site.",
+      "Everything is crammed onto one page, so nobody finds what they came for.",
+      "Haras La Alhambra has a page for every chapter: bloodlines, riding school, events, rates."],
+    es: ["Página extra",
+      "Una página propia para cada servicio, línea de productos o sede, además de las cinco del sitio base.",
+      "Todo está metido en una sola página, y nadie encuentra lo que vino a buscar.",
+      "Haras La Alhambra tiene una página por capítulo: linajes, escuela de equitación, eventos y tarifas."] },
+  { id: "copy", cat: "content", price: 1200, ex: "haras-la-alhambra",
+    en: ["Professional copywriting",
+      "Five pages of copy written to sell and to rank on Google. You don't write a word.",
+      "A beautiful site with weak words still doesn't sell, and you never find the time to write them.",
+      "Haras La Alhambra: three decades of breeding turned into eight chapters people actually read to the end."],
+    es: ["Redacción profesional",
+      "Cinco páginas de textos escritos para vender y posicionar en Google. Tú no escribes nada.",
+      "Una web linda con textos flojos no vende, y nunca encuentras tiempo para escribirlos.",
+      "Haras La Alhambra: tres décadas de cría convertidas en ocho capítulos que la gente lee hasta el final."] },
   { id: "blog", cat: "content", price: 800,
-    en: ["Blog / news", "Post news and articles yourself, and give Google more to find."],
-    es: ["Blog / noticias", "Publica noticias y artículos tú mismo, y dale a Google más para encontrar."] },
-  { id: "story", cat: "content", price: 2400,
-    en: ["Scroll storytelling & motion", "Cinematic scrolling and animation, like Haras La Alhambra."],
-    es: ["Storytelling y animación", "Scroll cinematográfico y animaciones, como en Haras La Alhambra."] },
+    en: ["Blog / news",
+      "A news section you update yourself. Every post is one more way for Google to find you.",
+      "Your news lives on Instagram, disappears in 24 hours, and Google never sees it.",
+      "A school posts its tournament wins and admissions dates, and parents find them on Google months later."],
+    es: ["Blog / noticias",
+      "Una sección de noticias que actualizas tú. Cada publicación es una forma más de que Google te encuentre.",
+      "Tus novedades viven en Instagram, desaparecen en 24 horas y Google nunca las ve.",
+      "Un colegio publica sus campeonatos y fechas de admisión, y los padres los encuentran en Google meses después."] },
+  { id: "story", cat: "content", price: 2400, ex: "haras-la-alhambra",
+    en: ["Scroll storytelling & motion",
+      "Cinematic scrolling and motion that make people stop, stay and remember you.",
+      "Your site looks like every other site, so customers compare you on price alone.",
+      "Haras La Alhambra: the film plays through the letters of its name, then the farm unfolds chapter by chapter."],
+    es: ["Storytelling y animación",
+      "Scroll cinematográfico y animaciones que hacen que la gente se detenga, se quede y te recuerde.",
+      "Tu web se parece a todas, así que el cliente te compara solo por precio.",
+      "Haras La Alhambra: el video se ve a través de las letras de su nombre y el haras se despliega capítulo a capítulo."] },
   { id: "brand", cat: "content", price: 2800,
-    en: ["Brand identity", "Logo, colors, fonts and a short brand guide."],
-    es: ["Identidad de marca", "Logo, colores, tipografías y un mini manual de marca."] },
+    en: ["Brand identity",
+      "Logo, colors, fonts and a short brand guide, so everything you publish looks like one serious business.",
+      "A logo made in five minutes tells customers to expect five-minute quality.",
+      "A new coffee shop opens with a name and look that work on the cup, the sign, Instagram and the website."],
+    es: ["Identidad de marca",
+      "Logo, colores, tipografías y un mini manual, para que todo lo que publicas parezca un negocio serio.",
+      "Un logo hecho en cinco minutos le dice al cliente que espere calidad de cinco minutos.",
+      "Una cafetería nueva abre con un nombre y una imagen que funcionan en el vaso, el letrero, Instagram y la web."] },
   { id: "video", cat: "content", price: 2500,
-    en: ["Hero video", "A half-day shoot and a 30–60 second film for your homepage."],
-    es: ["Video de portada", "Medio día de rodaje y un video de 30–60 segundos para tu portada."] },
-  { id: "ai", cat: "tech", price: 2900, monthly: 290, popular: true,
-    en: ["AI assistant", "Answers questions about prices, hours and location 24/7, then hands off to WhatsApp."],
-    es: ["Asistente con IA", "Responde precios, horarios y ubicación 24/7, y pasa la conversación a WhatsApp."] },
+    en: ["Hero video",
+      "A half-day shoot and a 30–60 second film for the top of your homepage.",
+      "Photos can't show the sizzle, the atmosphere or the people.",
+      "A grill opens on ribs coming off the smoker in slow motion. By the second scroll, people are ordering."],
+    es: ["Video de portada",
+      "Medio día de rodaje y un video de 30–60 segundos para la portada de tu web.",
+      "Las fotos no muestran el chisporroteo, el ambiente ni a la gente.",
+      "Una parrilla abre con costillas saliendo del ahumador en cámara lenta. Al segundo scroll, la gente ya está pidiendo."] },
+  { id: "ai", cat: "tech", price: 2900, monthly: 290, popular: true, ex: "haras-la-alhambra",
+    en: ["AI assistant",
+      "An assistant trained on your business answers 24/7 and hands ready-to-buy customers to your WhatsApp. The monthly fee covers AI usage.",
+      "The same ten questions, fifty times a day: prices, hours, location, at 11 p.m.",
+      "Haras La Alhambra's assistant, Spirit, answers questions about lessons, rates and visits at any hour."],
+    es: ["Asistente con IA",
+      "Un asistente entrenado con tu negocio responde 24/7 y te pasa por WhatsApp a quien está listo para comprar. Lo mensual cubre el consumo de IA.",
+      "Las mismas diez preguntas, cincuenta veces al día: precios, horarios, ubicación, a las 11 de la noche.",
+      "Spirit, el asistente de Haras La Alhambra, responde sobre clases, tarifas y visitas a cualquier hora."] },
   { id: "wabot", cat: "tech", price: 3900, monthly: 550,
-    en: ["AI WhatsApp bot", "Replies to your WhatsApp chats on the official API. Meta's message fees apply."],
-    es: ["Bot de WhatsApp con IA", "Responde tus chats de WhatsApp en la API oficial. Aplican las tarifas de Meta por mensaje."] },
-  { id: "pwa", cat: "tech", price: 1600,
-    en: ["Installable app", "Customers add your site to their home screen like an app, with notifications."],
-    es: ["App instalable", "Tus clientes agregan tu sitio a su pantalla de inicio como una app, con notificaciones."] },
-  { id: "cms", cat: "tech", price: 1500,
-    en: ["Edit-it-yourself panel", "Change prices, menus, photos and text without calling anyone."],
-    es: ["Panel autoadministrable", "Cambia precios, menú, fotos y textos sin llamar a nadie."] },
+    en: ["AI WhatsApp bot",
+      "An AI bot on the official WhatsApp API that answers, qualifies and passes buyers to a person. Meta's message fees apply.",
+      "Hundreds of chats a day. Your team can't keep up, and every slow reply is a lost sale.",
+      "A real-estate agency's bot answers “Is it still available?” and books the viewing while the agents are out."],
+    es: ["Bot de WhatsApp con IA",
+      "Un bot con IA en la API oficial de WhatsApp que responde, califica y pasa a los compradores a una persona. Aplican las tarifas de Meta por mensaje.",
+      "Cientos de chats al día. Tu equipo no da abasto, y cada respuesta lenta es una venta perdida.",
+      "El bot de una inmobiliaria responde “¿sigue disponible?” y agenda la visita mientras los agentes están afuera."] },
+  { id: "pwa", cat: "tech", price: 1600, ex: "fuerzaflow",
+    en: ["Installable app",
+      "Customers install your site on their phone like an app, use it on a weak signal and get notifications.",
+      "A native app costs a fortune, takes months and still has to get through the App Store.",
+      "FuerzaFlow installs straight from the browser and works offline. No App Store, no waiting."],
+    es: ["App instalable",
+      "El cliente instala tu web en su celular como una app, la usa con mala señal y recibe notificaciones.",
+      "Una app nativa cuesta una fortuna, tarda meses y encima tiene que pasar por la App Store.",
+      "FuerzaFlow se instala directo desde el navegador y funciona sin conexión. Sin App Store, sin esperas."] },
+  { id: "cms", cat: "tech", price: 1500, ex: "fogo-de-chao",
+    en: ["Edit-it-yourself panel",
+      "Change prices, menus, photos and text yourself, in minutes.",
+      "Every price change means messaging your web person and waiting days.",
+      "Fogo de Chão Ventura Sur: the team updates the menu and weekly specials themselves."],
+    es: ["Panel autoadministrable",
+      "Cambia precios, menú, fotos y textos tú mismo, en minutos.",
+      "Cada cambio de precio significa escribirle a tu programador y esperar días.",
+      "Fogo de Chão Ventura Sur: el equipo actualiza la carta y las promociones de la semana por su cuenta."] },
   { id: "domain", cat: "ops", price: 950,
-    en: ["Domain + business email", "Your own .com or .bo, SSL and @yourbusiness email. Renews yearly."],
-    es: ["Dominio + correos", "Tu propio .com o .bo, SSL y correos @tuempresa. Se renueva cada año."] },
+    en: ["Domain + business email",
+      "Your own .com or .bo, SSL and @yourbusiness email, set up for you. Renews yearly.",
+      "An address like yourbusiness123@gmail.com makes banks and big clients hesitate.",
+      "An engineering firm sends its tenders from its own domain, and gets taken seriously from the first email."],
+    es: ["Dominio + correos",
+      "Tu propio .com o .bo, SSL y correos @tuempresa, todo configurado. Se renueva cada año.",
+      "Un correo como tunegocio123@gmail.com hace dudar a bancos y clientes grandes.",
+      "Una empresa de ingeniería manda sus propuestas desde su propio dominio, y la toman en serio desde el primer correo."] },
 ];
 
 const CARE = [
@@ -119,13 +236,20 @@ const CLIENTS = ["Ventura Mall", "Fogo de Chão", "Hoteles Rosario", "ISOTEK", "
 const PT = {
   en: {
     eyebrow: "Pricing",
-    title: "A website that pays for itself. <em>Then keeps paying.</em>",
-    lead: "Most websites are expensive brochures. Mine do one job: turn strangers into WhatsApp messages, and messages into money. One fixed price in bolivianos. Half now, the other half when it's live.",
-    ctaPkgs: "Show me the packages", ctaBuild: "Run my numbers",
+    pill: "Now booking new projects",
+    title: "Stop losing customers to <em>a worse business with a better website.</em>",
+    lead: "Every day your website doesn't sell, a competitor gets the customer you already paid to attract. I build sites that turn visitors into WhatsApp orders, for one fixed price in bolivianos. Half now. The other half when it's live.",
+    ctaPkgs: "Get my website", ctaBuild: "Run my numbers",
+    heroTrust: (n) => `${n} live projects · Live in 2–9 weeks · You talk to the person who builds it`,
+    stackHead: "What you get", stackPkg: (n) => `${n} package, itemized`,
+    stackValue: "Total value", stackPrice: "Your price", stackKeep: (v) => `You keep ${v}`,
+    stackFree: "free", stackCare: (n, c) => `${n} ${n === 1 ? "month" : "months"} of ${c}`, stackPay: (w) => `At 10 extra Bs 150 sales a month, it pays for itself in ${w}. <button class="link" type="button" data-pgo="calcHead">Run your own numbers →</button>`,
+    showcase: "Built for",
+    exReal: "Real example", exPic: "Picture this", exSee: "See it live ↗", fixes: "Fixes",
+    pkgSubFn: (p) => `Every package costs less than its parts. Buy the same things one by one and you pay up to ${p}% more.`,
     stats: (n) => [[String(n), "live projects"], ["2–9", "weeks to launch"], ["6", "languages on one site"], ["1", "person, start to finish"]],
     trusted: "Trusted by",
     pkgEyebrow: "Packages", pkgTitle: "Three ways to win. <em>Pick one.</em>",
-    pkgSub: "Every package costs less than its parts. Buy the same things one by one and you pay up to 31% more.",
     bestFor: "Best for", featured: "Recommended", save: (p) => `Save ${p}%`, valueWas: "if bought separately",
     pay2: (v) => `Or 2 payments of ${v}`, pay3: (v) => `Or 3 payments, starting at ${v}`, weeks: (w) => `Live in ${w} weeks`,
     showAll: (n) => `Show all ${n} add-ons`,
@@ -187,13 +311,20 @@ const PT = {
   },
   es: {
     eyebrow: "Precios",
-    title: "Una web que se paga sola. <em>Y sigue pagando.</em>",
-    lead: "La mayoría de las webs son folletos caros. Las mías hacen un solo trabajo: convertir desconocidos en mensajes de WhatsApp, y mensajes en plata. Un precio fijo en bolivianos. La mitad ahora, la otra mitad cuando está en línea.",
-    ctaPkgs: "Ver los paquetes", ctaBuild: "Calcular mis números",
+    pill: "Agenda abierta para nuevos proyectos",
+    title: "Deja de perder clientes frente a <em>un negocio peor con una mejor web.</em>",
+    lead: "Cada día que tu web no vende, la competencia se queda con el cliente que ya pagaste por atraer. Hago webs que convierten visitas en pedidos por WhatsApp, a un precio fijo en bolivianos. La mitad ahora. La otra mitad cuando está en línea.",
+    ctaPkgs: "Quiero mi web", ctaBuild: "Calcular mis números",
+    heroTrust: (n) => `${n} proyectos en línea · En línea en 2–9 semanas · Hablas con quien la construye`,
+    stackHead: "Lo que recibes", stackPkg: (n) => `Paquete ${n}, desglosado`,
+    stackValue: "Valor total", stackPrice: "Tu precio", stackKeep: (v) => `Te ahorras ${v}`,
+    stackFree: "gratis", stackCare: (n, c) => `${n} ${n === 1 ? "mes" : "meses"} de ${c}`, stackPay: (w) => `Con 10 ventas extra de Bs 150 al mes, se paga sola en ${w}. <button class="link" type="button" data-pgo="calcHead">Calcula tus números →</button>`,
+    showcase: "Hecho para",
+    exReal: "Ejemplo real", exPic: "Imagina esto", exSee: "Verlo en vivo ↗", fixes: "Resuelve",
+    pkgSubFn: (p) => `Cada paquete cuesta menos que sus partes. Si compras lo mismo por separado, pagas hasta ${p}% más.`,
     stats: (n) => [[String(n), "proyectos en línea"], ["2–9", "semanas al lanzamiento"], ["6", "idiomas en un solo sitio"], ["1", "persona, de principio a fin"]],
     trusted: "Confían en mí",
     pkgEyebrow: "Paquetes", pkgTitle: "Tres formas de ganar. <em>Elige una.</em>",
-    pkgSub: "Cada paquete cuesta menos que sus partes. Si compras lo mismo por separado, pagas hasta 31% más.",
     bestFor: "Ideal para", featured: "Recomendado", save: (p) => `Ahorras ${p}%`, valueWas: "comprando por separado",
     pay2: (v) => `O 2 pagos de ${v}`, pay3: (v) => `O 3 pagos, desde ${v}`, weeks: (w) => `En línea en ${w} semanas`,
     showAll: (n) => `Ver los ${n} add-ons`,
@@ -297,22 +428,29 @@ function renderShell() {
     </header>`;
   $("#pricingRoot").innerHTML = `
     <section class="phero">
-      <p class="mono psec__eyebrow"><span class="dot"></span>${pt("eyebrow")}</p>
-      <h2 class="phero__title">${pt("title")}</h2>
-      <p class="phero__lead">${pt("lead")}</p>
-      <div class="phero__ctas">
-        <button class="btn btn--red" type="button" data-pgo="pkgsHead">${pt("ctaPkgs")} ↓</button>
-        <button class="btn btn--line" type="button" data-pgo="calcHead">${pt("ctaBuild")}</button>
+      <div class="phero__grid">
+        <div class="phero__copy">
+          <p class="phero__pill mono"><span class="phero__live" aria-hidden="true"></span>${pt("pill")}</p>
+          <h2 class="phero__title">${pt("title")}</h2>
+          <p class="phero__lead">${pt("lead")}</p>
+          <div class="phero__ctas">
+            <button class="btn btn--red" type="button" data-pgo="pkgsHead">${pt("ctaPkgs")} →</button>
+            <button class="btn btn--line" type="button" data-pgo="calcHead">${pt("ctaBuild")}</button>
+          </div>
+          <p class="phero__trust mono">${pt("heroTrust")(PROJECTS.length)}</p>
+        </div>
+        <aside class="stack" id="pStack" aria-label="${pt("stackHead")}"></aside>
       </div>
       <dl class="pstats">${pt("stats")(PROJECTS.length).map(([n, l]) => `<div><dt>${n}</dt><dd class="mono">${l}</dd></div>`).join("")}</dl>
-      <div class="ptrust">
-        <p class="mono">${pt("trusted")}</p>
-        <div class="ptrust__track" aria-hidden="true"><div>${CLIENTS.concat(CLIENTS).map((c) => `<span>${c}</span>`).join("<i>✦</i>")}</div></div>
+      <div class="pshow">
+        <p class="mono">${pt("showcase")}</p>
+        <div class="pshow__track" aria-hidden="true"><div>${CANVAS_ORDER.concat(CANVAS_ORDER).map((p) => `
+          <figure><img src="/assets/work/${p.slug}-xs.webp" alt="" width="480" height="300" loading="lazy" decoding="async"><figcaption>${p.name}</figcaption></figure>`).join("")}</div></div>
         <p class="sr-only">${CLIENTS.join(", ")}</p>
       </div>
     </section>
 
-    ${head("pkgsHead", pt("pkgEyebrow"), pt("pkgTitle"), pt("pkgSub"))}
+    ${head("pkgsHead", pt("pkgEyebrow"), pt("pkgTitle"), pt("pkgSubFn")(maxSaving()))}
     <div class="pkgs__bar">
       <div class="lang pricing__cur" role="group" aria-label="${pt("currency")}">
         <button type="button" data-pcur="BOB" aria-pressed="true">Bs</button>
@@ -420,10 +558,33 @@ function renderShell() {
 }
 
 /* ---------- Dynamic parts ---------- */
+const savingPct = (b) => Math.round((1 - b.price / packageValue(b)) * 100);
+const maxSaving = () => Math.max(...PACKAGES.map(savingPct));
+
+// Hero value stack: the recommended package, item by item, against its price.
+function renderStack() {
+  const b = PACKAGES.find((x) => x.featured) || PACKAGES[1];
+  const care = pCare(b.careId);
+  const rows = [[pt("base"), PRICING.base]]
+    .concat(Object.entries(b.items).map(([id, q]) => [(q > 1 ? pt("upTo")(q) : "") + pAddon(id)[lang][0], pAddon(id).price * q]))
+    .concat([[pt("stackCare")(b.careMonths, care[lang][0]), care.price * b.careMonths, true]]);
+  const value = packageValue(b);
+  // Same assumptions as the calculator's starting values.
+  const monthly = C.ticket * C.cust + Math.round(C.hrs * WEEKS_PER_MONTH) * C.rate;
+  const weeks = Math.ceil(b.price / (monthly / 30) / 7);
+  $("#pStack").innerHTML = `
+    <div class="stack__head"><span class="mono">${pt("stackHead")}</span><strong>${pt("stackPkg")(b[lang][0])}</strong></div>
+    <ul class="stack__rows">${rows.map(([n, v, free], i) => `<li style="--i:${i}"><span>${n}</span><span>${free ? `<s>${money(v)}</s> <em class="stack__free mono">${pt("stackFree")}</em>` : money(v)}</span></li>`).join("")}</ul>
+    <div class="stack__total"><span>${pt("stackValue")}</span><s>${money(value)}</s></div>
+    <div class="stack__price"><span class="mono">${pt("stackPrice")}</span><b>${money(b.price)}</b></div>
+    <p class="stack__keep mono">${pt("stackKeep")(money(value - b.price))}</p>
+    <p class="stack__pay">${pt("stackPay")(pt("calcWeeks")(weeks))}</p>
+    <button class="btn btn--red stack__cta" type="button" data-pkg="${b.id}">${pt("choose")(b[lang][0])} →</button>`;
+}
 function renderPackages() {
   $("#pkgs").innerHTML = PACKAGES.map((b) => {
     const [name, promise, bestFor, highlights] = b[lang];
-    const value = packageValue(b), pct = Math.round((1 - b.price / value) * 100), on = P.pkg === b.id;
+    const value = packageValue(b), pct = savingPct(b), on = P.pkg === b.id;
     const all = [pt("baseFull")].concat(Object.entries(b.items).map(([id, q]) => (q > 1 ? pt("upTo")(q) : "") + pAddon(id)[lang][0]));
     all.push(pt("careIncl")(b.careMonths, pCare(b.careId)[lang][0]));
     if (b.aiMonths) all.push(pt("aiIncl")(b.aiMonths));
@@ -461,7 +622,8 @@ function renderAddons() {
   const inPkg = P.pkg ? pPkg(P.pkg).items : {};
   const shown = ADDONS.filter((a) => P.cat === "all" || a.cat === P.cat || (P.cat === "popular" && a.popular));
   $("#pGrid").innerHTML = shown.map((a) => {
-    const [name, line] = a[lang];
+    const [name, fix, pain, example] = a[lang];
+    const proj = a.ex && PROJECTS.find((p) => p.slug === a.ex);
     const q = P.sel[a.id] || 0, incl = inPkg[a.id] || 0, on = q + incl > 0;
     let ctl;
     if (a.qty) ctl = `<div class="stepper stepper--sm" role="group" aria-label="${esc(name)}">
@@ -470,10 +632,14 @@ function renderAddons() {
         <button type="button" data-pinc="${a.id}" aria-label="+">+</button></div>`;
     else if (incl) ctl = `<span class="addon__incl mono">✓ ${pt("included")}</span>`;
     else ctl = `<button class="addon__tog${q ? " is-on" : ""}" type="button" data-ptog="${a.id}" aria-pressed="${!!q}">${q ? "✓ " + pt("added") : "+ " + pt("add")}</button>`;
-    return `<article class="addon${on ? " is-on" : ""}">
-      <div class="addon__main">
-        <h5 class="addon__name">${name}</h5>
-        <p class="addon__line">${line}</p>
+    return `<article class="addon${on ? " is-on" : ""}" data-addon="${a.id}">
+      <h5 class="addon__name">${name}</h5>
+      <p class="addon__pain"><span class="mono">${pt("fixes")}</span>${pain}</p>
+      <p class="addon__line">${fix}</p>
+      <div class="addon__ex${proj ? " is-real" : ""}">
+        <span class="mono">${proj ? pt("exReal") : pt("exPic")}</span>
+        <p>${example}</p>
+        ${proj ? `<a class="addon__see mono" href="${proj.url}" target="_blank" rel="noopener" data-ex="${proj.slug}">${pt("exSee")}</a>` : ""}
       </div>
       <div class="addon__foot"><p class="addon__price">${addonPrice(a)}</p>${ctl}</div>
     </article>`;
@@ -594,6 +760,7 @@ function renderCalc() {
 }
 
 function renderDynamic() {
+  renderStack();
   renderPackages();
   renderFilters();
   renderAddons();
@@ -627,14 +794,15 @@ function scrollToEl(id) {
 }
 
 pricingEl.addEventListener("click", (e) => {
-  const d = e.target.closest("[data-pcat],[data-ptog],[data-pinc],[data-pdec],[data-pcare],[data-pkg],[data-prm],[data-pplan],[data-pcur],[data-pgo],[data-cpkg],#calcCta,#qRush,#qCopy,#qWa,#pHelp");
+  const d = e.target.closest("[data-pcat],[data-ptog],[data-pinc],[data-pdec],[data-pcare],[data-pkg],[data-prm],[data-pplan],[data-pcur],[data-pgo],[data-cpkg],[data-ex],#calcCta,#qRush,#qCopy,#qWa,#pHelp");
   if (!d) return;
   const ds = d.dataset;
   if (d.id === "qWa") return track("Quote WhatsApp", { package: P.pkg || "custom", total: calc().one });
   if (d.id === "pHelp") return track("Help Me Choose");
+  if (ds.ex) return track("Add-on Example", { project: ds.ex });
   if (ds.pgo) return scrollToEl(ds.pgo);
   if (ds.pcat) { P.cat = ds.pcat; renderFilters(); renderAddons(); return; }
-  if (ds.pcur) { P.cur = ds.pcur; renderPackages(); renderAddons(); renderCare(); renderQuote(); renderCalc(); observeReveal(); return; }
+  if (ds.pcur) { P.cur = ds.pcur; renderStack(); renderPackages(); renderAddons(); renderCare(); renderQuote(); renderCalc(); observeReveal(); return; }
   if (ds.cpkg) { C.pkg = ds.cpkg; renderCalc(); return; }
   if (d.id === "calcCta") {
     if (C.pkg === "mine") return scrollToEl("buildHead");

@@ -306,3 +306,91 @@
   .calc__cta { width: 100%; align-self: stretch; }
   .calc__pkgs { flex-wrap: wrap; }
 }
+
+/* ==========================================================================
+   Hero v3: offer + itemized value stack + project showcase
+   ========================================================================== */
+.phero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr); gap: 56px; align-items: center; }
+.phero__pill { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 8px 14px; border: 1px solid rgba(123, 216, 143, .35); border-radius: 999px; background: rgba(123, 216, 143, .08); color: #b7f0c3; }
+.phero__live { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #7bd88f; }
+.phero__live::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #7bd88f; animation: plive 1.8s ease-out infinite; }
+@keyframes plive { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
+.phero__grid .phero__title { max-width: 16ch; font-size: clamp(42px, 5.6vw, 88px); }
+.phero__grid .phero__lead { max-width: 50ch; }
+.phero__trust { margin: 22px 0 0; color: var(--cream-60); text-transform: none; letter-spacing: .02em; }
+
+/* The stack: a receipt that adds up to more than the price */
+.stack {
+  position: relative; padding: 26px 24px 22px; border-radius: 22px; color: var(--ink);
+  background: linear-gradient(180deg, #fffef0, var(--cream));
+  box-shadow: 0 40px 100px -40px rgba(255, 56, 49, .7), 0 0 0 1px rgba(255, 253, 219, .4);
+  transform: rotate(1.2deg);
+}
+.stack::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 12px;
+  background: radial-gradient(circle at 8px -2px, transparent 8px, var(--cream) 8.5px) 0 0 / 16px 12px repeat-x;
+}
+.stack__head { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 2px dashed rgba(24, 22, 22, .2); }
+.stack__head .mono { color: var(--red); }
+.stack__head strong { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 30px; line-height: 1.05; }
+.stack__rows { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; }
+.stack__rows li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dotted rgba(24, 22, 22, .18); }
+.stack__rows li > span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.stack__free { font-style: normal; color: #1e6b33; font-size: 10px; }
+.stack__rows s { opacity: .55; font-weight: 400; }
+#pricing.is-open .stack__rows li { animation: stackIn .5s var(--ease) both; animation-delay: calc(var(--i) * 60ms + 300ms); }
+@keyframes stackIn { from { opacity: 0; transform: translateX(-8px); } }
+.stack__total { display: flex; justify-content: space-between; margin-top: 12px; font-size: 15px; }
+.stack__total s { font-weight: 600; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
+.stack__price { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 6px; padding-top: 12px; border-top: 2px dashed rgba(24, 22, 22, .2); }
+.stack__price .mono { color: rgba(24, 22, 22, .6); }
+.stack__price b { font-size: clamp(40px, 3.6vw, 54px); font-weight: 600; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stack__keep {
+  display: inline-block; margin: 12px 0 0; padding: 7px 12px; border-radius: 8px; background: var(--red); color: var(--ink);
+  font-size: 12px; transform: rotate(-2deg);
+}
+.stack__pay { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: rgba(24, 22, 22, .72); }
+.stack__pay .link { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 0; opacity: 1; }
+.stack__pay .link::after { display: none; }
+.stack__cta { width: 100%; height: 50px; margin-top: 16px; font-size: 12px; }
+.stack__cta:hover { background: var(--ink); color: var(--cream); }
+
+/* Showcase: real client sites scrolling by */
+.pshow { margin-top: 48px; }
+.pshow > .mono { margin: 0 0 14px; color: var(--cream-60); }
+.pshow__track { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.pshow__track > div { display: flex; gap: 14px; width: max-content; animation: ptrust 90s linear infinite; }
+.pshow figure { margin: 0; width: 200px; flex: none; }
+.pshow img { width: 200px; height: 125px; object-fit: cover; border-radius: 10px; border: 1px solid var(--cream-15); }
+.pshow figcaption { margin-top: 6px; font-size: 12px; color: var(--cream-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Add-on cards: problem, fix, example */
+.addon { gap: 10px; }
+.addon__pain { margin: 2px 0 0; font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+.addon__pain .mono { display: block; margin-bottom: 4px; font-size: 10px; color: var(--red); }
+.addon__line { margin: 0; }
+.addon__ex { margin-top: 4px; padding: 12px 14px; border-radius: 10px; background: rgba(255, 253, 219, .04); border: 1px dashed var(--cream-15); }
+.addon__ex.is-real { background: rgba(123, 216, 143, .06); border: 1px solid rgba(123, 216, 143, .25); }
+.addon__ex > .mono { font-size: 10px; color: var(--cream-60); }
+.addon__ex.is-real > .mono { color: #7bd88f; }
+.addon__ex p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--cream); }
+.addon__see { display: inline-block; margin-top: 8px; font-size: 10px; color: #7bd88f; text-decoration: none; }
+.addon__see:hover { text-decoration: underline; text-underline-offset: 3px; }
+.addon__foot { padding-top: 6px; }
+
+@media (max-width: 1100px) {
+  .phero__grid { grid-template-columns: 1fr; gap: 48px; }
+  .stack { max-width: 460px; transform: none; }
+}
+@media (max-width: 860px) {
+  .phero__pill { font-size: 10px; }
+  .phero__grid .phero__title { font-size: clamp(36px, 10vw, 52px); }
+  .stack { padding: 22px 18px 18px; }
+  .stack__head strong { font-size: 26px; }
+  .pshow figure, .pshow img { width: 150px; }
+  .pshow img { height: 94px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phero__live::after, .pshow__track > div { animation: none; }
+  #pricing.is-open .stack__rows li { animation: none; }
+}

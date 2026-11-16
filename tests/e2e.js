@@ -133,8 +133,12 @@ async function run(browser, [dev, opts]) {
   await page.waitForTimeout(350);
   check(dev, "pricing opens from hero", await isOpen("#pricing"));
   const total = () => page.locator("#qTotal").textContent();
-  check(dev, "quote starts at the base site", (await total()) === "Bs 3,500");
-  check(dev, "three packages with savings", (await page.locator(".pkg").count()) === 3 && /Save 31%/.test(await page.locator(".pkg--featured").textContent()));
+  check(dev, "quote starts at the base site", (await total()) === "Bs 2,499");
+  const stackTxt = await page.locator("#pStack").textContent();
+  check(dev, "hero value stack adds up", /Bs 13,269/.test(stackTxt) && /Bs 9,900/.test(stackTxt) && /You keep Bs 3,369/.test(stackTxt) && /17 weeks/.test(stackTxt));
+  const exCard = page.locator("[data-addon='whatsapp']");
+  check(dev, "add-ons show the problem and a real example", /Fixes/.test(await exCard.textContent()) && (await exCard.locator("a[data-ex='dyes-grill']").getAttribute("href")) === "https://dyes-grill.vercel.app/");
+  check(dev, "three packages with savings", (await page.locator(".pkg").count()) === 3 && /Save 25%/.test(await page.locator(".pkg--featured").textContent()));
   await page.screenshot({ path: `${SHOTS}/${dev}-9-pricing.png` });
   // Savings calculator: defaults, a slider, a package switch, and the CTA.
   await page.locator("#calc").scrollIntoViewIfNeeded();
@@ -149,8 +153,8 @@ async function run(browser, [dev, opts]) {
   await page.screenshot({ path: `${SHOTS}/${dev}-9c-calc.png` });
   await page.locator("[data-calc='cust']").fill("10");
   await tap(page.locator("[data-cpkg='growth']"));
-  await page.locator("[data-pkg='growth']").scrollIntoViewIfNeeded();
-  await tap(page.locator("[data-pkg='growth']"));
+  await page.locator(".pkg [data-pkg='growth']").scrollIntoViewIfNeeded();
+  await tap(page.locator(".pkg [data-pkg='growth']"));
   check(dev, "choosing Growth loads it into the quote", (await total()) === "Bs 9,900" && (await page.locator("[data-ptog='booking']").count()) === 0);
   await page.locator("[data-ptog='qr']").scrollIntoViewIfNeeded();
   await tap(page.locator("[data-ptog='qr']"));
@@ -369,9 +373,9 @@ async function runSpanish(browser, [dev, opts]) {
   // Pricing in Spanish.
   await tap(page.locator(".hero [data-open='pricing']"));
   await page.waitForTimeout(350);
-  await tap(page.locator("[data-pkg='presence']"));
+  await tap(page.locator(".pkg [data-pkg='presence']"));
   const pes = new URL(await page.locator("#qWa").getAttribute("href")).searchParams.get("text") || "";
-  check(d, "pricing in Spanish", /se paga sola/.test(await page.locator("#pricing h2").textContent()) &&
+  check(d, "pricing in Spanish", /Deja de perder clientes/.test(await page.locator("#pricing h2").textContent()) &&
     ["*Quiero cotizar este proyecto:*", "Paquete Presencia — Bs 4.900", "*Pago único:* Bs 4.900"].every((x) => pes.includes(x)), pes.slice(0, 80));
   const pBody = await page.locator("#pricing").evaluate((e) => e.innerText);
   const pLeft = ["Your quote", "Build your own", "Packages", "One-time", "Add"].filter((w) => new RegExp(`\\b${w}\\b`).test(pBody));
