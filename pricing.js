@@ -210,7 +210,7 @@ const CARE = [
 // items: add-on id → quantity included (used for the quote and the "value separately" price).
 // en/es: [name, promise, best for, highlights[]]. caseSlug links a case study built at this level.
 const PACKAGES = [
-  { id: "presence", price: 4900, careId: "basic", careMonths: 1, aiMonths: 0, plan: 2, weeks: "2–3",
+  { id: "presence", price: 3990, careId: "basic", careMonths: 1, aiMonths: 0, plan: 2, weeks: "2–3",
     items: { whatsapp: 1, seo: 1, analytics: 1 },
     en: ["Presence", "Look professional. Get messages.", "New businesses and anyone without a real website yet.",
       ["A fast site that looks great on any phone", "Customers order or book straight on WhatsApp", "Show up on Google and Google Maps", "See which visitors turn into chats"]],
@@ -243,8 +243,10 @@ const PT = {
     heroTrust: (n) => `${n} live projects · Live in 2–9 weeks · You talk to the person who builds it`,
     stackHead: "What you get", stackPkg: (n) => `${n} package, itemized`,
     stackValue: "Total value", stackPrice: "Your price", stackKeep: (v) => `You keep ${v}`,
-    stackFree: "free", stackCare: (n, c) => `${n} ${n === 1 ? "month" : "months"} of ${c}`, stackPay: (w) => `At 10 extra Bs 150 sales a month, it pays for itself in ${w}. <button class="link" type="button" data-pgo="calcHead">Run your own numbers →</button>`,
+    stackFree: "free", stackCare: (n, c) => `${n} ${n === 1 ? "month" : "months"} of ${c}`, stackPay: (n) => `A restaurant only needs <b>${n} new customers a month</b> to pay this back within a year. <button class="link" type="button" data-pgo="calcHead">Run your own numbers →</button>`,
     showcase: "Built for",
+    keep: (v) => `You keep ${v}`, perDay: (v) => `That's ${v} a day over one year.`,
+    bonusHead: (v) => `Free bonuses · worth ${v}`, bonusFree: "FREE", breakEven: (n) => `Pays for itself with just <b>${n} new ${n === 1 ? "customer" : "customers"} a month</b>`, breakLink: "Check with your numbers ↓",
     exReal: "Real example", exPic: "Picture this", exSee: "See it live ↗", fixes: "Fixes",
     pkgSubFn: (p) => `Every package costs less than its parts. Buy the same things one by one and you pay up to ${p}% more.`,
     stats: (n) => [[String(n), "live projects"], ["2–9", "weeks to launch"], ["6", "languages on one site"], ["1", "person, start to finish"]],
@@ -256,17 +258,21 @@ const PT = {
     careIncl: (n, c) => `${n} ${n === 1 ? "month" : "months"} of ${c} included`, aiIncl: (n) => `${n} months of AI usage included`, monthsIncl: (n) => `${n} ${n === 1 ? "month" : "months"} included`,
     seeAll: (n) => `See all ${n} things included`, example: "See one I built", choose: (n) => `Choose ${n}`, chosen: "Added to your quote ✓",
 
-    calcEyebrow: "Run the numbers", calcTitle: "What's one more customer <em>worth to you?</em>",
-    calcSub: "Move the sliders. Use honest numbers. Watch how fast a website pays for itself.",
-    calcTicket: "Your average sale", calcCust: "Extra customers a month from your website", calcHrs: "Hours a week answering the same questions",
+    calcEyebrow: "Run the numbers", calcTitle: "Don't trust me. <em>Trust the math.</em>",
+    calcSub: "Pick your type of business, then move the sliders to your real numbers. This counts profit, not sales, and it counts customers who come back.",
+    calcType: "Your business", presets: { food: "Restaurant & café", retail: "Store & e-commerce", services: "Clinic & services", travel: "Hotel & tourism", b2b: "B2B & industry" },
+    calcTicket: "Average sale", calcMargin: "Profit margin (what you keep from each sale)", calcCust: "New customers a month from your website",
+    calcBuys: "Times a customer buys from you in a year", calcHrs: "Hours a week the site saves you (orders, bookings, repeat questions)",
     calcRate: "What one hour of your time is worth", calcPkg: "Package", calcMine: "My quote",
-    calcSales: "Extra sales a month", calcTime: "Your time back a month", calcHours: (h) => `${h} hours`, calcTotal: "Total value a month",
+    calcPps: "Profit per sale", calcLtv: "One new customer is worth (first year)", calcM1: "Extra profit in month 1", calcM12: "Extra profit in month 12, with repeat buyers",
+    calcTime: "Your time back a month", calcHours: (h) => `${h} hours`, calcYear1: "Extra profit in year one",
     calcPayback: "Pays for itself in", calcDays: (n) => `${n} ${n === 1 ? "day" : "days"}`, calcWeeks: (n) => `${n} weeks`, calcMonths: (n) => `${n} months`,
-    calcYear: (x, net) => `First year: <b>${x}×</b> your money back. That's <b>${net}</b> in your pocket after paying for the site.`,
-    calcYearLow: "At these numbers it takes more than a year. Try Presence, or tell me about your business and I'll find a smaller start.",
-    calcZero: "Move a slider to see your number.",
-    calcPunch: "If the math says yes, the only question left is how many more months you wait.",
-    calcCta: "Lock in this package", calcNote: "An estimate from your own numbers, not a promise of results.",
+    calcYear: (x, net) => `Year one: <b>${x}×</b> your money back. That's <b>${net}</b> of extra profit after paying for the site.`,
+    calcYearLow: "At these numbers it takes more than a year to pay off. Try a smaller package, or tell me about your business and I'll find a smaller start.",
+    calcBreak: (n) => `You only need <b>${n} new ${n === 1 ? "customer" : "customers"} a month</b> to pay for this within a year.`,
+    calcBreakNone: "Set a profit margin above zero to see your break-even.",
+    calcPunch: "If a website can't bring you that many customers, don't buy one. If it can, every month you wait is profit you never get back.",
+    calcCta: "Lock in this package", calcNote: "An estimate from your own numbers, not a promise of results. Repeat purchases are spread evenly over the year.",
 
     howEyebrow: "How it works", howTitle: "From first message <em>to launch day.</em>",
     how: [
@@ -318,8 +324,10 @@ const PT = {
     heroTrust: (n) => `${n} proyectos en línea · En línea en 2–9 semanas · Hablas con quien la construye`,
     stackHead: "Lo que recibes", stackPkg: (n) => `Paquete ${n}, desglosado`,
     stackValue: "Valor total", stackPrice: "Tu precio", stackKeep: (v) => `Te ahorras ${v}`,
-    stackFree: "gratis", stackCare: (n, c) => `${n} ${n === 1 ? "mes" : "meses"} de ${c}`, stackPay: (w) => `Con 10 ventas extra de Bs 150 al mes, se paga sola en ${w}. <button class="link" type="button" data-pgo="calcHead">Calcula tus números →</button>`,
+    stackFree: "gratis", stackCare: (n, c) => `${n} ${n === 1 ? "mes" : "meses"} de ${c}`, stackPay: (n) => `A un restaurante le bastan <b>${n} clientes nuevos al mes</b> para recuperarla dentro de un año. <button class="link" type="button" data-pgo="calcHead">Calcula tus números →</button>`,
     showcase: "Hecho para",
+    keep: (v) => `Te ahorras ${v}`, perDay: (v) => `Son ${v} al día durante un año.`,
+    bonusHead: (v) => `Bonos gratis · valen ${v}`, bonusFree: "GRATIS", breakEven: (n) => `Se paga sola con solo <b>${n} ${n === 1 ? "cliente nuevo" : "clientes nuevos"} al mes</b>`, breakLink: "Compruébalo con tus números ↓",
     exReal: "Ejemplo real", exPic: "Imagina esto", exSee: "Verlo en vivo ↗", fixes: "Resuelve",
     pkgSubFn: (p) => `Cada paquete cuesta menos que sus partes. Si compras lo mismo por separado, pagas hasta ${p}% más.`,
     stats: (n) => [[String(n), "proyectos en línea"], ["2–9", "semanas al lanzamiento"], ["6", "idiomas en un solo sitio"], ["1", "persona, de principio a fin"]],
@@ -331,17 +339,21 @@ const PT = {
     careIncl: (n, c) => `${n} ${n === 1 ? "mes" : "meses"} de ${c} incluido${n === 1 ? "" : "s"}`, aiIncl: (n) => `${n} meses de uso de IA incluidos`, monthsIncl: (n) => `${n} ${n === 1 ? "mes incluido" : "meses incluidos"}`,
     seeAll: (n) => `Ver las ${n} cosas incluidas`, example: "Mira uno que hice", choose: (n) => `Elegir ${n}`, chosen: "En tu cotización ✓",
 
-    calcEyebrow: "Haz los números", calcTitle: "¿Cuánto vale para ti <em>un cliente más?</em>",
-    calcSub: "Mueve los controles. Usa números honestos. Mira qué tan rápido una web se paga sola.",
-    calcTicket: "Tu venta promedio", calcCust: "Clientes extra al mes gracias a tu web", calcHrs: "Horas a la semana respondiendo lo mismo",
+    calcEyebrow: "Haz los números", calcTitle: "No me creas a mí. <em>Créele a los números.</em>",
+    calcSub: "Elige tu tipo de negocio y mueve los controles a tus números reales. Esto cuenta ganancia, no ventas, y cuenta a los clientes que vuelven.",
+    calcType: "Tu negocio", presets: { food: "Restaurante y café", retail: "Tienda y e-commerce", services: "Clínica y servicios", travel: "Hotel y turismo", b2b: "B2B e industria" },
+    calcTicket: "Venta promedio", calcMargin: "Margen de ganancia (lo que te queda de cada venta)", calcCust: "Clientes nuevos al mes gracias a tu web",
+    calcBuys: "Veces al año que un cliente te compra", calcHrs: "Horas a la semana que te ahorra la web (pedidos, reservas, preguntas repetidas)",
     calcRate: "Cuánto vale una hora de tu tiempo", calcPkg: "Paquete", calcMine: "Mi cotización",
-    calcSales: "Ventas extra al mes", calcTime: "Tiempo que recuperas al mes", calcHours: (h) => `${h} horas`, calcTotal: "Valor total al mes",
+    calcPps: "Ganancia por venta", calcLtv: "Un cliente nuevo vale (primer año)", calcM1: "Ganancia extra en el mes 1", calcM12: "Ganancia extra en el mes 12, con clientes que vuelven",
+    calcTime: "Tiempo que recuperas al mes", calcHours: (h) => `${h} horas`, calcYear1: "Ganancia extra en el primer año",
     calcPayback: "Se paga sola en", calcDays: (n) => `${n} ${n === 1 ? "día" : "días"}`, calcWeeks: (n) => `${n} semanas`, calcMonths: (n) => `${n} meses`,
-    calcYear: (x, net) => `Primer año: recuperas <b>${x}×</b> tu inversión. Son <b>${net}</b> en tu bolsillo después de pagar la web.`,
-    calcYearLow: "Con estos números tarda más de un año. Prueba Presencia, o cuéntame de tu negocio y busco un comienzo más chico.",
-    calcZero: "Mueve un control para ver tu número.",
-    calcPunch: "Si los números dicen que sí, la única pregunta es cuántos meses más vas a esperar.",
-    calcCta: "Quiero este paquete", calcNote: "Una estimación con tus propios números, no una promesa de resultados.",
+    calcYear: (x, net) => `Primer año: recuperas <b>${x}×</b> tu inversión. Son <b>${net}</b> de ganancia extra después de pagar la web.`,
+    calcYearLow: "Con estos números tarda más de un año en pagarse. Prueba un paquete más chico, o cuéntame de tu negocio y busco un comienzo más chico.",
+    calcBreak: (n) => `Solo necesitas <b>${n} ${n === 1 ? "cliente nuevo" : "clientes nuevos"} al mes</b> para pagarla dentro de un año.`,
+    calcBreakNone: "Pon un margen de ganancia mayor a cero para ver tu punto de equilibrio.",
+    calcPunch: "Si una web no te puede traer esa cantidad de clientes, no la compres. Si puede, cada mes que esperas es ganancia que nunca recuperas.",
+    calcCta: "Quiero este paquete", calcNote: "Una estimación con tus propios números, no una promesa de resultados. Las compras repetidas se reparten parejo durante el año.",
 
     howEyebrow: "Cómo funciona", howTitle: "Del primer mensaje <em>al lanzamiento.</em>",
     how: [
@@ -389,14 +401,30 @@ const PT = {
 /* ========================================================================== */
 
 const P = { cur: "BOB", cat: "popular", sel: {}, pkg: null, care: "none", rush: false, plan: 2 };
-// Savings calculator: average sale (Bs), extra customers a month, hours a week on repeat questions, Bs per hour, package.
-const C = { ticket: 150, cust: 10, hrs: 5, rate: 50, pkg: "growth", used: false };
+// Profit calculator. Starts from a business-type preset; every number can be moved.
+// ticket = average sale (Bs), margin = % of each sale that is profit, cust = new customers a month
+// from the website, buys = purchases per customer per year, hrs = hours a week the site saves, rate = Bs per hour.
+const PRESETS = {
+  food: { ticket: 120, margin: 30, cust: 20, buys: 6, hrs: 6, rate: 40 },
+  retail: { ticket: 350, margin: 30, cust: 12, buys: 3, hrs: 5, rate: 40 },
+  services: { ticket: 400, margin: 50, cust: 6, buys: 3, hrs: 4, rate: 80 },
+  travel: { ticket: 2500, margin: 25, cust: 3, buys: 1, hrs: 5, rate: 60 },
+  b2b: { ticket: 20000, margin: 20, cust: 1, buys: 2, hrs: 3, rate: 120 },
+};
+const C = { type: "food", ...PRESETS.food, pkg: "growth", used: false };
+// [key, label, min, max, step ("log" = logarithmic), format]
 const CALC_FIELDS = [
-  ["ticket", "calcTicket", 20, 3000, 10, "money"],
+  ["ticket", "calcTicket", 20, 50000, "log", "money"],
+  ["margin", "calcMargin", 5, 90, 5, "pct"],
   ["cust", "calcCust", 0, 100, 1, "n"],
+  ["buys", "calcBuys", 1, 24, 1, "n"],
   ["hrs", "calcHrs", 0, 30, 1, "n"],
   ["rate", "calcRate", 0, 300, 10, "money"],
 ];
+// Log slider for the average sale: 0..1000 maps to Bs 20..50,000, rounded to a sensible step.
+const LOG_MIN = 20, LOG_MAX = 50000;
+const logToValue = (x) => { const v = LOG_MIN * Math.pow(LOG_MAX / LOG_MIN, x / 1000); return v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.round(v / 10) * 10 : Math.round(v / 5) * 5; };
+const valueToLog = (v) => Math.round((1000 * Math.log(v / LOG_MIN)) / Math.log(LOG_MAX / LOG_MIN));
 const pt = (k) => PT[lang][k];
 const pAddon = (id) => ADDONS.find((a) => a.id === id);
 const pCare = (id) => CARE.find((c) => c.id === id);
@@ -462,11 +490,17 @@ function renderShell() {
     ${head("calcHead", pt("calcEyebrow"), pt("calcTitle"), pt("calcSub"))}
     <section class="calc reveal" id="calc" aria-labelledby="calcHead">
       <div class="calc__inputs">
+        <div class="calc__field">
+          <span class="calc__label">${pt("calcType")}</span>
+          <div class="pills calc__types" role="group" aria-label="${pt("calcType")}">
+            ${Object.keys(PRESETS).map((k) => `<button class="pill pill--btn" type="button" data-ctype="${k}">${pt("presets")[k]}</button>`).join("")}
+          </div>
+        </div>
         ${CALC_FIELDS.map(([k, label, min, max, step]) => `
         <label class="calc__field">
           <span class="calc__label">${pt(label)}</span>
           <output class="calc__val" id="cv-${k}"></output>
-          <input type="range" min="${min}" max="${max}" step="${step}" value="${C[k]}" data-calc="${k}" aria-label="${pt(label)}">
+          <input type="range" min="${step === "log" ? 0 : min}" max="${step === "log" ? 1000 : max}" step="${step === "log" ? 1 : step}" value="${step === "log" ? valueToLog(C[k]) : C[k]}" data-calc="${k}" aria-label="${pt(label)}">
         </label>`).join("")}
         <div class="calc__field">
           <span class="calc__label">${pt("calcPkg")}</span>
@@ -478,10 +512,14 @@ function renderShell() {
       </div>
       <div class="calc__out" aria-live="polite">
         <dl class="calc__rows">
-          <div><dt>${pt("calcSales")}</dt><dd id="co-sales"></dd></div>
+          <div><dt>${pt("calcPps")}</dt><dd id="co-pps"></dd></div>
+          <div><dt>${pt("calcLtv")}</dt><dd id="co-ltv"></dd></div>
+          <div><dt>${pt("calcM1")}</dt><dd id="co-m1"></dd></div>
+          <div><dt>${pt("calcM12")}</dt><dd id="co-m12"></dd></div>
           <div><dt>${pt("calcTime")}</dt><dd id="co-time"></dd></div>
-          <div class="is-total"><dt>${pt("calcTotal")}</dt><dd id="co-total"></dd></div>
+          <div class="is-total"><dt>${pt("calcYear1")}</dt><dd id="co-year1"></dd></div>
         </dl>
+        <p class="calc__break" id="co-break"></p>
         <p class="calc__payback"><span class="mono">${pt("calcPayback")}</span><b id="co-payback"></b></p>
         <p class="calc__year" id="co-year"></p>
         <p class="calc__punch">${pt("calcPunch")}</p>
@@ -569,16 +607,16 @@ function renderStack() {
     .concat(Object.entries(b.items).map(([id, q]) => [(q > 1 ? pt("upTo")(q) : "") + pAddon(id)[lang][0], pAddon(id).price * q]))
     .concat([[pt("stackCare")(b.careMonths, care[lang][0]), care.price * b.careMonths, true]]);
   const value = packageValue(b);
-  // Same assumptions as the calculator's starting values.
-  const monthly = C.ticket * C.cust + Math.round(C.hrs * WEEKS_PER_MONTH) * C.rate;
-  const weeks = Math.ceil(b.price / (monthly / 30) / 7);
+  // Break-even for the restaurant preset (the calculator's starting point).
+  const f = PRESETS.food, perCustomerYear = (f.ticket * f.margin / 100) * (12 + (f.buys - 1) / 11 * 66);
+  const be = Math.ceil(b.price / perCustomerYear);
   $("#pStack").innerHTML = `
     <div class="stack__head"><span class="mono">${pt("stackHead")}</span><strong>${pt("stackPkg")(b[lang][0])}</strong></div>
     <ul class="stack__rows">${rows.map(([n, v, free], i) => `<li style="--i:${i}"><span>${n}</span><span>${free ? `<s>${money(v)}</s> <em class="stack__free mono">${pt("stackFree")}</em>` : money(v)}</span></li>`).join("")}</ul>
     <div class="stack__total"><span>${pt("stackValue")}</span><s>${money(value)}</s></div>
     <div class="stack__price"><span class="mono">${pt("stackPrice")}</span><b>${money(b.price)}</b></div>
     <p class="stack__keep mono">${pt("stackKeep")(money(value - b.price))}</p>
-    <p class="stack__pay">${pt("stackPay")(pt("calcWeeks")(weeks))}</p>
+    <p class="stack__pay">${pt("stackPay")(be)}</p>
     <button class="btn btn--red stack__cta" type="button" data-pkg="${b.id}">${pt("choose")(b[lang][0])} →</button>`;
 }
 function renderPackages() {
@@ -588,16 +626,27 @@ function renderPackages() {
     const all = [pt("baseFull")].concat(Object.entries(b.items).map(([id, q]) => (q > 1 ? pt("upTo")(q) : "") + pAddon(id)[lang][0]));
     all.push(pt("careIncl")(b.careMonths, pCare(b.careId)[lang][0]));
     if (b.aiMonths) all.push(pt("aiIncl")(b.aiMonths));
-    const extras = [pt("careIncl")(b.careMonths, pCare(b.careId)[lang][0])].concat(b.aiMonths ? [pt("aiIncl")(b.aiMonths)] : []);
+    const care = pCare(b.careId);
+    const bonuses = [[pt("stackCare")(b.careMonths, care[lang][0]), care.price * b.careMonths]]
+      .concat(b.aiMonths ? [[pt("aiIncl")(b.aiMonths).replace(/ incluidos| included/, ""), pAddon("ai").monthly * b.aiMonths]] : []);
+    const bonusValue = bonuses.reduce((t, x) => t + x[1], 0);
+    const be = breakEvenCustomers(b.price);
     return `<article class="pkg reveal${b.featured ? " pkg--featured" : ""}${on ? " is-on" : ""}">
       ${b.featured ? `<span class="pkg__badge mono">★ ${pt("featured")}</span>` : ""}
       <h4 class="pkg__name">${name}</h4>
       <p class="pkg__promise">${promise}</p>
       <p class="pkg__price"><b>${money(b.price)}</b></p>
-      <p class="pkg__value mono"><span class="pkg__save">${pt("save")(pct)}</span> <s>${money(value)}</s> ${pt("valueWas")}</p>
+      <p class="pkg__keep"><span class="pkg__save mono">${pt("save")(pct)}</span> <b>${pt("keep")(money(value - b.price))}</b></p>
+      <p class="pkg__value mono"><s>${money(value)}</s> ${pt("valueWas")}</p>
       <p class="pkg__terms">${b.plan === 2 ? pt("pay2")(money(b.price / 2)) : pt("pay3")(money(b.price * 0.4))}</p>
+      <p class="pkg__day">${pt("perDay")(money(b.price / 365))}</p>
       <p class="pkg__weeks"><span aria-hidden="true">⚡</span> ${pt("weeks")(b.weeks)}</p>
-      <ul class="pkg__list">${highlights.map((i) => `<li>${i}</li>`).join("")}${extras.map((i) => `<li class="is-gift">${i}</li>`).join("")}</ul>
+      <ul class="pkg__list">${highlights.map((i) => `<li>${i}</li>`).join("")}</ul>
+      <div class="pkg__bonus">
+        <p class="mono">🎁 ${pt("bonusHead")(money(bonusValue))}</p>
+        <ul>${bonuses.map(([n, v]) => `<li><span>${n}</span><span><s>${money(v)}</s> <em class="mono">${pt("bonusFree")}</em></span></li>`).join("")}</ul>
+      </div>
+      <p class="pkg__break">${be ? pt("breakEven")(be) : ""} <button class="link" type="button" data-pgo="calcHead">${pt("breakLink")}</button></p>
       <p class="pkg__for"><span class="mono">${pt("bestFor")}</span> ${bestFor}</p>
       <details class="pkg__all"><summary class="mono">${pt("seeAll")(all.length)}</summary><ul>${all.map((i) => `<li>${i}</li>`).join("")}</ul></details>
       <button class="btn pkg__cta ${b.featured ? "btn--red" : on ? "btn--cream" : "btn--line"}" type="button" data-pkg="${b.id}" aria-pressed="${on}">${on ? pt("chosen") : pt("choose")(name) + " →"}</button>
@@ -738,27 +787,62 @@ const WEEKS_PER_MONTH = 4.33;
 function calcPrice() {
   return C.pkg === "mine" ? calc().one : pPkg(C.pkg).price;
 }
-function renderCalc() {
-  if (!$("#calc")) return;
-  const fmtN = (k, v) => (CALC_FIELDS.find((f) => f[0] === k)[5] === "money" ? money(v) : String(v));
-  CALC_FIELDS.forEach(([k]) => { $("#cv-" + k).textContent = fmtN(k, C[k]); });
-  $$("[data-cpkg]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cpkg === C.pkg)));
-  const sales = C.ticket * C.cust;
-  const hours = Math.round(C.hrs * WEEKS_PER_MONTH);
-  const timeVal = hours * C.rate;
-  const total = sales + timeVal;
-  const price = calcPrice();
-  $("#co-sales").textContent = money(sales);
-  $("#co-time").textContent = `${pt("calcHours")(hours)} · ${money(timeVal)}`;
-  $("#co-total").textContent = money(total);
-  const pay = $("#co-payback"), year = $("#co-year");
-  if (!total) { pay.textContent = "—"; year.textContent = pt("calcZero"); return; }
-  const days = Math.ceil(price / (total / 30));
-  pay.textContent = days <= 60 ? pt("calcDays")(days) : days <= 120 ? pt("calcWeeks")(Math.ceil(days / 7)) : pt("calcMonths")(Math.ceil(days / 30));
-  const back = (total * 12) / price, net = total * 12 - price;
-  year.innerHTML = net > 0 ? pt("calcYear")(back.toFixed(1).replace(".", lang === "es" ? "," : "."), money(net)) : pt("calcYearLow");
+// Profit the website brings in month m (1-based) from `cust` new customers a month:
+// each new customer's first purchase, plus repeat purchases from everyone won in earlier months.
+function monthProfit(m, cust = C.cust) {
+  const pps = (C.ticket * C.margin) / 100;
+  return cust * pps + cust * (m - 1) * pps * (Math.max(C.buys, 1) - 1) / 11;
+}
+const timeValue = () => Math.round(C.hrs * WEEKS_PER_MONTH) * C.rate;
+// Days until cumulative profit + time saved covers the price (null if not within 36 months).
+function paybackDays(price) {
+  let cum = 0;
+  for (let m = 1; m <= 36; m++) {
+    const gain = monthProfit(m) + timeValue();
+    if (gain > 0 && cum + gain >= price) return (m - 1) * 30 + Math.max(1, Math.ceil(((price - cum) / gain) * 30));
+    cum += gain;
+  }
+  return null;
+}
+// Fewest new customers a month whose profit alone (no time savings) covers the price within 12 months.
+function breakEvenCustomers(price) {
+  const pps = (C.ticket * C.margin) / 100;
+  if (!pps) return null;
+  const perCustomerYear = pps * (12 + (Math.max(C.buys, 1) - 1) / 11 * 66);
+  return Math.max(1, Math.ceil(price / perCustomerYear));
+}
+const yearProfit = () => { let t = 0; for (let m = 1; m <= 12; m++) t += monthProfit(m) + timeValue(); return t; };
+function fmtDays(days) {
+  if (days == null) return "—";
+  return days <= 45 ? pt("calcDays")(days) : days <= 120 ? pt("calcWeeks")(Math.ceil(days / 7)) : pt("calcMonths")(Math.ceil(days / 30));
 }
 
+function renderCalc() {
+  if (!$("#calc")) return;
+  const fmt = { money: (v) => money(v), pct: (v) => `${v}%`, n: (v) => String(v) };
+  CALC_FIELDS.forEach(([k, , , , , f]) => {
+    $("#cv-" + k).textContent = fmt[f](C[k]);
+    const input = $(`[data-calc="${k}"]`);
+    const want = k === "ticket" ? valueToLog(C[k]) : C[k];
+    if (+input.value !== want && document.activeElement !== input) input.value = want;
+  });
+  $$("[data-cpkg]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cpkg === C.pkg)));
+  $$("[data-ctype]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ctype === C.type)));
+  const pps = (C.ticket * C.margin) / 100, hours = Math.round(C.hrs * WEEKS_PER_MONTH), price = calcPrice();
+  $("#co-pps").textContent = money(pps);
+  $("#co-ltv").textContent = money(pps * C.buys);
+  $("#co-m1").textContent = money(monthProfit(1));
+  $("#co-m12").textContent = money(monthProfit(12));
+  $("#co-time").textContent = `${pt("calcHours")(hours)} · ${money(timeValue())}`;
+  const year = yearProfit();
+  $("#co-year1").textContent = money(year);
+  const days = paybackDays(price);
+  $("#co-payback").textContent = fmtDays(days);
+  const net = year - price, back = year / price;
+  $("#co-year").innerHTML = days != null && net > 0 ? pt("calcYear")(back.toFixed(1).replace(".", lang === "es" ? "," : "."), money(net)) : pt("calcYearLow");
+  const be = breakEvenCustomers(price);
+  $("#co-break").innerHTML = be ? pt("calcBreak")(be) : pt("calcBreakNone");
+}
 function renderDynamic() {
   renderStack();
   renderPackages();
@@ -794,7 +878,7 @@ function scrollToEl(id) {
 }
 
 pricingEl.addEventListener("click", (e) => {
-  const d = e.target.closest("[data-pcat],[data-ptog],[data-pinc],[data-pdec],[data-pcare],[data-pkg],[data-prm],[data-pplan],[data-pcur],[data-pgo],[data-cpkg],[data-ex],#calcCta,#qRush,#qCopy,#qWa,#pHelp");
+  const d = e.target.closest("[data-pcat],[data-ptog],[data-pinc],[data-pdec],[data-pcare],[data-pkg],[data-prm],[data-pplan],[data-pcur],[data-pgo],[data-cpkg],[data-ctype],[data-ex],#calcCta,#qRush,#qCopy,#qWa,#pHelp");
   if (!d) return;
   const ds = d.dataset;
   if (d.id === "qWa") return track("Quote WhatsApp", { package: P.pkg || "custom", total: calc().one });
@@ -804,6 +888,7 @@ pricingEl.addEventListener("click", (e) => {
   if (ds.pcat) { P.cat = ds.pcat; renderFilters(); renderAddons(); return; }
   if (ds.pcur) { P.cur = ds.pcur; renderStack(); renderPackages(); renderAddons(); renderCare(); renderQuote(); renderCalc(); observeReveal(); return; }
   if (ds.cpkg) { C.pkg = ds.cpkg; renderCalc(); return; }
+  if (ds.ctype) { C.type = ds.ctype; Object.assign(C, PRESETS[ds.ctype]); renderCalc(); renderPackages(); observeReveal(); track("Calculator Preset", { type: ds.ctype }); return; }
   if (d.id === "calcCta") {
     if (C.pkg === "mine") return scrollToEl("buildHead");
     if (P.pkg !== C.pkg) choosePackage(C.pkg);
@@ -861,8 +946,10 @@ const quoteObs = new IntersectionObserver(([en]) => pricingEl.classList.toggle("
 pricingEl.addEventListener("input", (e) => {
   const k = e.target.dataset.calc;
   if (!k) return;
-  C[k] = +e.target.value;
+  C[k] = k === "ticket" ? logToValue(+e.target.value) : +e.target.value;
   renderCalc();
+  clearTimeout(C._t);
+  C._t = setTimeout(() => { renderPackages(); observeReveal(); }, 150);
   if (!C.used) { C.used = true; track("Calculator Used"); }
 });
 

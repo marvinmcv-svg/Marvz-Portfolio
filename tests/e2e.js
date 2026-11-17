@@ -59,7 +59,7 @@ async function run(browser, [dev, opts]) {
   // Canvas tiles render with loaded images.
   const tileImgs = await page.evaluate(() => [...document.querySelectorAll(".tile img")].slice(0, 18)
     .every((i) => i.complete && i.naturalWidth > 0 || i.loading === "lazy"));
-  check(dev, "canvas tiles render", (await page.locator(".tile").count()) > 29 && tileImgs);
+  check(dev, "canvas tiles render", (await page.locator(".tile").count()) > 37 && tileImgs);
 
   // Drag the canvas and confirm it moves.
   const before = await page.locator(".tile").first().getAttribute("style");
@@ -105,12 +105,12 @@ async function run(browser, [dev, opts]) {
 
   // List view.
   await tap(page.locator("[data-view-toggle]"));
-  check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === 29);
+  check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === 37);
   const idx = await page.evaluate(() => ({ groups: document.querySelectorAll(".index__group").length, items: document.querySelectorAll(".index__item").length }));
-  check(dev, "index lists every project in its category", idx.groups === 9 && idx.items === 29, `${idx.groups} groups, ${idx.items} items`);
+  check(dev, "index lists every project in its category", idx.groups === 10 && idx.items === 37, `${idx.groups} groups, ${idx.items} items`);
   await page.screenshot({ path: `${SHOTS}/${dev}-3-list.png` });
-  await page.locator("#listGrid .card").nth(28).scrollIntoViewIfNeeded();
-  await tap(page.locator("#listGrid .card").nth(28));
+  await page.locator("#listGrid .card").nth(36).scrollIntoViewIfNeeded();
+  await tap(page.locator("#listGrid .card").nth(36));
   await page.waitForTimeout(200);
   check(dev, "list card opens project", await isOpen("#drawer"));
   await page.keyboard.press("Escape");
@@ -135,23 +135,26 @@ async function run(browser, [dev, opts]) {
   const total = () => page.locator("#qTotal").textContent();
   check(dev, "quote starts at the base site", (await total()) === "Bs 2,499");
   const stackTxt = await page.locator("#pStack").textContent();
-  check(dev, "hero value stack adds up", /Bs 13,269/.test(stackTxt) && /Bs 9,900/.test(stackTxt) && /You keep Bs 3,369/.test(stackTxt) && /17 weeks/.test(stackTxt));
+  check(dev, "hero value stack adds up", /Bs 13,269/.test(stackTxt) && /Bs 9,900/.test(stackTxt) && /You keep Bs 3,369/.test(stackTxt) && /7 new customers a month/.test(stackTxt));
   const exCard = page.locator("[data-addon='whatsapp']");
   check(dev, "add-ons show the problem and a real example", /Fixes/.test(await exCard.textContent()) && (await exCard.locator("a[data-ex='dyes-grill']").getAttribute("href")) === "https://dyes-grill.vercel.app/");
   check(dev, "three packages with savings", (await page.locator(".pkg").count()) === 3 && /Save 25%/.test(await page.locator(".pkg--featured").textContent()));
   await page.screenshot({ path: `${SHOTS}/${dev}-9-pricing.png` });
-  // Savings calculator: defaults, a slider, a package switch, and the CTA.
+  // Profit calculator: preset defaults, a slider, a package switch, a business type.
   await page.locator("#calc").scrollIntoViewIfNeeded();
-  check(dev, "calculator shows a payback time", (await page.locator("#co-payback").textContent()) === "17 weeks" && /3\.2×/.test(await page.locator("#co-year").textContent()));
+  check(dev, "calculator shows payback and break-even", (await page.locator("#co-payback").textContent()) === "5 months" && /7 new customers a month/.test(await page.locator("#co-break").textContent()) && /4\.3×/.test(await page.locator("#co-year").textContent()));
   await page.locator("[data-calc='cust']").fill("40");
-  check(dev, "calculator updates from a slider", (await page.locator("#co-sales").textContent()) === "Bs 6,000" && /days|weeks/.test(await page.locator("#co-payback").textContent()));
+  const p40 = await page.locator("#co-payback").textContent();
+  check(dev, "more customers pay it back faster", (await page.locator("#co-m1").textContent()) === "Bs 1,440" && /weeks|days/.test(p40), p40);
   await tap(page.locator("[data-cpkg='presence']"));
-  const fast = await page.locator("#co-payback").textContent();
-  check(dev, "calculator follows the package", /days/.test(fast), fast);
+  check(dev, "calculator follows the package", /3 new customers a month/.test(await page.locator("#co-break").textContent()));
+  await page.locator("[data-ctype='b2b']").scrollIntoViewIfNeeded();
+  await tap(page.locator("[data-ctype='b2b']"));
+  check(dev, "business type sets realistic numbers", (await page.locator("#cv-ticket").textContent()) === "Bs 20,000" && (await page.locator("#cv-margin").textContent()) === "20%");
   const calcBox = await page.locator("#calc").boundingBox();
   check(dev, "calculator fits the screen", calcBox && calcBox.x >= 0 && calcBox.x + calcBox.width <= vw + 1, calcBox && `${Math.round(calcBox.width)}px`);
   await page.screenshot({ path: `${SHOTS}/${dev}-9c-calc.png` });
-  await page.locator("[data-calc='cust']").fill("10");
+  await tap(page.locator("[data-ctype='food']"));
   await tap(page.locator("[data-cpkg='growth']"));
   await page.locator(".pkg [data-pkg='growth']").scrollIntoViewIfNeeded();
   await tap(page.locator(".pkg [data-pkg='growth']"));
@@ -376,7 +379,7 @@ async function runSpanish(browser, [dev, opts]) {
   await tap(page.locator(".pkg [data-pkg='presence']"));
   const pes = new URL(await page.locator("#qWa").getAttribute("href")).searchParams.get("text") || "";
   check(d, "pricing in Spanish", /Deja de perder clientes/.test(await page.locator("#pricing h2").textContent()) &&
-    ["*Quiero cotizar este proyecto:*", "Paquete Presencia — Bs 4.900", "*Pago único:* Bs 4.900"].every((x) => pes.includes(x)), pes.slice(0, 80));
+    ["*Quiero cotizar este proyecto:*", "Paquete Presencia — Bs 3.990", "*Pago único:* Bs 3.990"].every((x) => pes.includes(x)), pes.slice(0, 80));
   const pBody = await page.locator("#pricing").evaluate((e) => e.innerText);
   const pLeft = ["Your quote", "Build your own", "Packages", "One-time", "Add"].filter((w) => new RegExp(`\\b${w}\\b`).test(pBody));
   check(d, "no English left in pricing", pLeft.length === 0, pLeft.join(", "));

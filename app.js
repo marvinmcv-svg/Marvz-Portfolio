@@ -393,6 +393,110 @@ const PROJECTS = [
       langs: "Inglés", tags: ["Fitness", "Recetas", "Macros", "Ebooks"],
     },
   },
+  {
+    slug: "robin-thicke", group: "Music & Creators", name: "Robin Thicke", sector: "Music", type: "Artist website",
+    url: "https://robin-thicke.vercel.app/",
+    tagline: "Five-time GRAMMY nominee. Diamond-selling artist.",
+    desc: "The official site for a singer, songwriter and producer: the new single with DreamDoll front and center, streaming links, the full story from writing for Michael Jackson and Usher at sixteen to Blurred Lines, plus TV work and 2026 tour dates.",
+    langs: "English", tags: ["Music", "Release campaign", "Tour dates", "Art direction"],
+    es: {
+      sector: "Música", type: "Sitio de artista",
+      tagline: "Cinco veces nominado al GRAMMY. Artista con disco de diamante.",
+      desc: "El sitio oficial de un cantante, compositor y productor: el nuevo sencillo con DreamDoll al frente, links a plataformas, la historia completa desde escribir para Michael Jackson y Usher a los dieciséis hasta Blurred Lines, su trabajo en TV y las fechas de la gira 2026.",
+      langs: "Inglés", tags: ["Música", "Campaña de lanzamiento", "Gira", "Dirección de arte"],
+    },
+  },
+  {
+    slug: "farruko", group: "Music & Creators", name: "Farruko", sector: "Music", type: "Artist website",
+    url: "https://farruko.vercel.app/",
+    tagline: "El Talento del Bloque.",
+    desc: "A high-energy world for the Puerto Rican star's Cvrbon Vrmor era: the latest remix and singles up top, the EDM remixes with Steve Aoki and Alan Walker, and 15 years of records, videos and story to dig through.",
+    langs: "Spanish · English", tags: ["Music", "Discography", "Video", "Motion"],
+    es: {
+      sector: "Música", type: "Sitio de artista",
+      tagline: "El Talento del Bloque.",
+      desc: "Un mundo de alta energía para la era Cvrbon Vrmor de la estrella puertorriqueña: el último remix y los sencillos arriba, los remixes EDM con Steve Aoki y Alan Walker, y 15 años de discos, videos e historia para recorrer.",
+      langs: "Español · Inglés", tags: ["Música", "Discografía", "Video", "Animación"],
+    },
+  },
+  {
+    slug: "jerry-rivera", group: "Music & Creators", name: "Jerry Rivera", sector: "Music", type: "Artist website",
+    url: "https://jerry-rivera-oficial.vercel.app/",
+    tagline: "El Bebé de la Salsa.",
+    desc: "The official site for the salsa icon from Humacao: the new album Mi Isla del Encanto, music and videos, a discography that includes the best-selling salsa album in history, Billboard number ones and upcoming shows.",
+    langs: "Spanish", tags: ["Music", "Album launch", "Discography", "Shows"],
+    es: {
+      sector: "Música", type: "Sitio de artista",
+      tagline: "El Bebé de la Salsa.",
+      desc: "El sitio oficial del ícono de la salsa de Humacao: el nuevo álbum Mi Isla del Encanto, música y videos, una discografía que incluye el álbum de salsa más vendido de la historia, números uno en Billboard y próximos shows.",
+      langs: "Español", tags: ["Música", "Lanzamiento de álbum", "Discografía", "Shows"],
+    },
+  },
+  {
+    slug: "angello-miami", group: "Music & Creators", name: "Angello Miami", sector: "Photography & film", type: "Portfolio",
+    url: "https://angello-miami.vercel.app/",
+    tagline: "Be the star of your own timeless masterpiece.",
+    desc: "A cinematic portfolio for a Miami Beach photographer, filmmaker and creative director with 15+ album covers and 50+ music videos. Artists, brands and couples see the work, the services from portraits to drone, and book a shoot.",
+    langs: "English", tags: ["Portfolio", "Photography", "Booking", "Art direction"],
+    es: {
+      sector: "Fotografía y video", type: "Portafolio",
+      tagline: "Sé la estrella de tu propia obra maestra.",
+      desc: "Un portafolio cinematográfico para un fotógrafo, cineasta y director creativo de Miami Beach con más de 15 portadas de álbum y 50 videoclips. Artistas, marcas y parejas ven el trabajo, los servicios desde retratos hasta drone, y reservan una sesión.",
+      langs: "Inglés", tags: ["Portafolio", "Fotografía", "Reservas", "Dirección de arte"],
+    },
+  },
+  {
+    slug: "cosmet", group: "Retail & Shopping", name: "Cosmet", sector: "Luxury beauty", type: "E-commerce",
+    url: "https://cosmet-sable.vercel.app/",
+    tagline: "The club that doesn't require a membership.",
+    desc: "A luxury beauty store for a retailer selling in Bolivia since 1975: fragrance, makeup and skincare from Chanel, Dior, Guerlain and 60+ houses, new arrivals, gift sets and in-store appointments across Santa Cruz, La Paz and Cochabamba.",
+    langs: "Spanish", tags: ["E-commerce", "Luxury", "Catalog", "Appointments"],
+    es: {
+      sector: "Belleza de lujo", type: "E-commerce",
+      tagline: "El club que no requiere membresía.",
+      desc: "Una tienda de belleza de lujo para un retailer que vende en Bolivia desde 1975: fragancias, maquillaje y tratamiento de Chanel, Dior, Guerlain y más de 60 casas, novedades, sets de regalo y citas en tienda en Santa Cruz, La Paz y Cochabamba.",
+      langs: "Español", tags: ["E-commerce", "Lujo", "Catálogo", "Citas"],
+    },
+  },
+  {
+    slug: "extracto-importado", group: "Retail & Shopping", name: "Extracto Importado", sector: "Fragrance", type: "E-commerce",
+    url: "https://extracto-importado-beryl.vercel.app/",
+    tagline: "Your scent speaks for you.",
+    desc: "A store built to sell during Black Friday: 156 high-concentration fragrances that last 8+ hours, 100 ml bottles at Bs 350, bundles of two and four, free shipping to all nine departments and a virtual assistant to pick the right scent.",
+    langs: "Spanish", tags: ["E-commerce", "Promotions", "Bundles", "WhatsApp"],
+    es: {
+      sector: "Perfumería", type: "E-commerce",
+      tagline: "Tu aroma habla de vos.",
+      desc: "Una tienda hecha para vender en Black Friday: 156 fragancias de alta concentración que duran más de 8 horas, frascos de 100 ml a Bs 350, packs de dos y cuatro, envío gratis a los nueve departamentos y una asistente virtual para elegir el aroma.",
+      langs: "Español", tags: ["E-commerce", "Promociones", "Packs", "WhatsApp"],
+    },
+  },
+  {
+    slug: "prompt-atlas", group: "Apps & SaaS", name: "Prompt Atlas", sector: "AI tools", type: "Web app",
+    url: "https://prompt-library-seven-theta.vercel.app/",
+    tagline: "Type this. Get this.",
+    desc: "An AI prompt library for images and video: 599 prompts and 1,799 copy-ready examples for Google Flow, Veo, ChatGPT, Midjourney and Higgsfield, each with real rendered results, plus prompt builders and step-by-step campaign workflows.",
+    langs: "English", tags: ["Web app", "AI", "Search", "Library"],
+    es: {
+      sector: "Herramientas de IA", type: "App web",
+      tagline: "Escribe esto. Obtén esto.",
+      desc: "Una biblioteca de prompts de IA para imagen y video: 599 prompts y 1.799 ejemplos listos para copiar para Google Flow, Veo, ChatGPT, Midjourney y Higgsfield, cada uno con resultados reales, además de constructores de prompts y flujos de campaña paso a paso.",
+      langs: "Inglés", tags: ["App web", "IA", "Buscador", "Biblioteca"],
+    },
+  },
+  {
+    slug: "product-suite", group: "Apps & SaaS", name: "Product Suite", sector: "Creator tools", type: "Web app",
+    url: "https://product-suite-roan.vercel.app/",
+    tagline: "Make it. Find buyers. Send. Launch.",
+    desc: "A guided app that takes a beginner from idea to launched digital product in four steps: make the ebook, find creators and shops to sell to, email them safely, and prepare the store page and launch posts. It starts in a free demo mode.",
+    langs: "English", tags: ["Web app", "Guided workflow", "Outreach", "Demo mode"],
+    es: {
+      sector: "Herramientas para creadores", type: "App web",
+      tagline: "Créalo. Encuentra compradores. Envía. Lanza.",
+      desc: "Una app guiada que lleva a un principiante de la idea a un producto digital lanzado en cuatro pasos: crear el ebook, encontrar creadores y tiendas a quienes venderle, escribirles de forma segura y preparar la página de venta y los posts de lanzamiento. Empieza en un modo demo gratis.",
+      langs: "Inglés", tags: ["App web", "Flujo guiado", "Prospección", "Modo demo"],
+    },
+  },
 ];
 
 // "Start a project" funnel: step 01 services and step 02 extras.
@@ -431,7 +535,7 @@ const TICKER = [
 // Interface text generated by this script. Static page text is in i18n.js.
 const UI = {
   en: {
-    groups: { "Food & Hospitality": "Food & Hospitality", "Travel & Hotels": "Travel & Hotels", "Retail & Shopping": "Retail & Shopping", "Industry & Agro": "Industry & Agro", Education: "Education", "Apps & SaaS": "Apps & SaaS", "Health & Fitness": "Health & Fitness", "Brands & Business": "Brands & Business", Portfolios: "Portfolios" },
+    groups: { "Food & Hospitality": "Food & Hospitality", "Travel & Hotels": "Travel & Hotels", "Retail & Shopping": "Retail & Shopping", "Industry & Agro": "Industry & Agro", Education: "Education", "Apps & SaaS": "Apps & SaaS", "Health & Fitness": "Health & Fitness", "Music & Creators": "Music & Creators", "Brands & Business": "Brands & Business", Portfolios: "Portfolios" },
     ctaTile: "Your project<br><em>could be here.</em>", start: "Start a project", open: "Open",
     cardAlt: (n) => `${n} website`, shotAlt: (n) => `Screenshot of the ${n} website`,
     type: "Type", sector: "Sector", languages: "Languages", liveAt: "Live at",
@@ -442,7 +546,7 @@ const UI = {
     budget: "Budget", name: "Name", business: "Business", thanks: "Thanks!", from: "From", none: "None",
   },
   es: {
-    groups: { "Food & Hospitality": "Gastronomía", "Travel & Hotels": "Viajes y hoteles", "Retail & Shopping": "Comercio y retail", "Industry & Agro": "Industria y agro", Education: "Educación", "Apps & SaaS": "Apps y SaaS", "Health & Fitness": "Salud y fitness", "Brands & Business": "Marcas y empresas", Portfolios: "Portafolios" },
+    groups: { "Food & Hospitality": "Gastronomía", "Travel & Hotels": "Viajes y hoteles", "Retail & Shopping": "Comercio y retail", "Industry & Agro": "Industria y agro", Education: "Educación", "Apps & SaaS": "Apps y SaaS", "Health & Fitness": "Salud y fitness", "Music & Creators": "Música y creadores", "Brands & Business": "Marcas y empresas", Portfolios: "Portafolios" },
     ctaTile: "Tu proyecto<br><em>podría estar aquí.</em>", start: "Empezar un proyecto", open: "Abierto",
     cardAlt: (n) => `Sitio web de ${n}`, shotAlt: (n) => `Captura del sitio web de ${n}`,
     type: "Tipo", sector: "Sector", languages: "Idiomas", liveAt: "En línea en",
@@ -476,7 +580,7 @@ const loc = (p) => (lang === "es" && p.es ? { ...p, ...p.es } : p);
 /* ---------- Index (grouped by sector) ---------- */
 // Each project sets its group; anything unknown lands in "Brands & Business".
 const groupKey = (p) => (GROUP_ORDER.includes(p.group) ? p.group : "Brands & Business");
-const GROUP_ORDER = ["Food & Hospitality", "Travel & Hotels", "Retail & Shopping", "Industry & Agro", "Education", "Apps & SaaS", "Health & Fitness", "Brands & Business", "Portfolios"];
+const GROUP_ORDER = ["Food & Hospitality", "Travel & Hotels", "Retail & Shopping", "Industry & Agro", "Education", "Apps & SaaS", "Health & Fitness", "Music & Creators", "Brands & Business", "Portfolios"];
 // Number projects in index order so 01, 02, 03… reads top to bottom.
 PROJECTS.map((p, k) => [GROUP_ORDER.indexOf(groupKey(p)), k, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
   .forEach(([, , p], i) => (p.i = i));

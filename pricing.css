@@ -394,3 +394,35 @@
   .phero__live::after, .pshow__track > div { animation: none; }
   #pricing.is-open .stack__rows li { animation: none; }
 }
+
+/* Package cards v3: what you keep, cost per day, free bonuses, break-even */
+.pkg__keep { margin: 4px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pkg__keep b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: #7bd88f; }
+.pkg--featured .pkg__keep b { color: #1e6b33; }
+.pkg__keep .pkg__save { margin: 0; }
+.pkg__value { margin-top: -10px; }
+.pkg__day { margin: -6px 0 0; font-size: 14px; color: var(--cream-60); }
+.pkg--featured .pkg__day { color: rgba(24, 22, 22, .65); }
+.pkg__bonus { padding: 14px; border-radius: 12px; border: 1px dashed rgba(123, 216, 143, .45); background: rgba(123, 216, 143, .06); }
+.pkg__bonus > .mono { margin: 0 0 8px; color: #7bd88f; }
+.pkg__bonus ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.pkg__bonus li { display: flex; justify-content: space-between; gap: 10px; }
+.pkg__bonus li > span:last-child { white-space: nowrap; }
+.pkg__bonus s { opacity: .6; }
+.pkg__bonus em { font-style: normal; font-size: 10px; color: #7bd88f; }
+.pkg--featured .pkg__bonus { border-color: rgba(30, 107, 51, .45); background: rgba(30, 107, 51, .07); }
+.pkg--featured .pkg__bonus > .mono, .pkg--featured .pkg__bonus em { color: #1e6b33; }
+.pkg__break { margin: 0; font-size: 15px; line-height: 1.4; }
+.pkg__break b { color: var(--red); }
+.pkg__break .link { display: block; margin-top: 4px; padding: 0; font-size: 13px; color: var(--cream-60); text-decoration: underline; text-underline-offset: 3px; }
+.pkg__break .link::after { display: none; }
+.pkg--featured .pkg__break .link { color: rgba(24, 22, 22, .65); }
+
+/* Calculator v2: business type + break-even */
+.calc__field .calc__types { grid-column: 1 / -1; flex-wrap: wrap; }
+.calc__types .pill--btn { font-size: 14px; min-height: 36px; padding: 0 14px; }
+.calc__break {
+  margin: 4px 0 0; padding: 14px 16px; border-radius: 12px; font-size: 18px; line-height: 1.35;
+  background: rgba(123, 216, 143, .1); border: 1px solid rgba(123, 216, 143, .35);
+}
+.calc__break b { color: #7bd88f; }
