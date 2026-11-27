@@ -59,7 +59,7 @@ async function run(browser, [dev, opts]) {
   // Canvas tiles render with loaded images.
   const tileImgs = await page.evaluate(() => [...document.querySelectorAll(".tile img")].slice(0, 18)
     .every((i) => i.complete && i.naturalWidth > 0 || i.loading === "lazy"));
-  check(dev, "canvas tiles render", (await page.locator(".tile").count()) > 37 && tileImgs);
+  check(dev, "canvas tiles render", (await page.locator(".tile").count()) > (await page.evaluate(() => window.MARVZ_CONTENT.projects.length)) && tileImgs);
 
   // Drag the canvas and confirm it moves.
   const before = await page.locator(".tile").first().getAttribute("style");
@@ -105,9 +105,9 @@ async function run(browser, [dev, opts]) {
 
   // List view.
   await tap(page.locator("[data-view-toggle]"));
-  check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === 37);
+  check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === (await page.evaluate(() => window.MARVZ_CONTENT.projects.length)));
   const idx = await page.evaluate(() => ({ groups: document.querySelectorAll(".index__group").length, items: document.querySelectorAll(".index__item").length }));
-  check(dev, "index lists every project in its category", idx.groups === 10 && idx.items === 37, `${idx.groups} groups, ${idx.items} items`);
+  check(dev, "index lists every project in its category", idx.groups === 10 && idx.items === (await page.evaluate(() => window.MARVZ_CONTENT.projects.length)), `${idx.groups} groups, ${idx.items} items`);
   await page.screenshot({ path: `${SHOTS}/${dev}-3-list.png` });
   await page.locator("#listGrid .card").nth(36).scrollIntoViewIfNeeded();
   await tap(page.locator("#listGrid .card").nth(36));
