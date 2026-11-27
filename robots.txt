@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /tests/
-Disallow: /admin/
 
 Sitemap: https://marvz-portfolio.vercel.app/sitemap.xml

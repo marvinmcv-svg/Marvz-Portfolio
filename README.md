@@ -14,26 +14,13 @@ Then open http://localhost:4173.
 
 ## Edit content
 
-The easy way is the admin page at **/admin** (https://marvz-portfolio.vercel.app/admin/). Sign in with a GitHub token and you can:
+Everything lives at the top of `app.js`:
 
-- add, edit, reorder and remove projects, in English and Spanish;
-- upload a new thumbnail (any image: it's cropped to 16:10 and saved at the three sizes below);
-- change the contact details (WhatsApp, email, Instagram, LinkedIn, GitHub) and the news ticker;
-- edit everything as JSON for anything the forms don't cover (like the case-study list);
-- preview unpublished changes on the real site, then publish.
-
-Publishing makes one commit to this repo (content.js, the SEO blocks in index.html and any new images), so Vercel deploys it automatically and the admin tells you when it's live. Unpublished changes are kept in that browser until you publish or discard them.
-
-**Token:** create a fine-grained token at GitHub → Settings → Developer settings → Fine-grained tokens, with access to only this repository and **Contents: Read and write**. It stays in your browser and is only sent to GitHub. Without a valid token the admin page can't read or change anything.
-
-By hand, the content is in `content.js` (keep it valid JSON after the `=`):
-
-- `config`: the WhatsApp number the "Start a project" funnel sends to (currently +591 77165787), plus optional email, Instagram, LinkedIn and GitHub links.
-- `projects`: one entry per project (slug, group, name, sector, type, url, tagline, desc, langs, tags), with the Spanish text in its `es` block. `group` is the category it's listed under in the index: Food & Hospitality, Travel & Hotels, Retail & Shopping, Industry & Agro, Education, Apps & SaaS, Health & Fitness, Music & Creators, Brands & Business or Portfolios. `v` is the thumbnail version (the admin changes it when you upload a new image, so browsers don't show the old cached one). The canvas grows to fit however many projects there are and mixes categories so neighbouring tiles differ.
-- `caseStudies`: the slugs that have a case-study page.
-- `ticker`: the scrolling news line at the bottom, in English and Spanish (the project count line is added automatically).
-
-In `app.js`: `SERVICES` and `EXTRAS` (the choices in steps 01 and 02 of the funnel), `GROUP_ORDER` (category order) and `UI` (other interface text, including the WhatsApp message wording).
+- `CONFIG`: the WhatsApp number the "Start a project" funnel sends to (currently +591 77165787), plus optional email, Instagram, LinkedIn and GitHub links.
+- `SERVICES` and `EXTRAS`: the choices in steps 01 and 02 of the funnel, in English and Spanish.
+- `PROJECTS`: one entry per project (name, category, sector, type, url, tagline, description, languages, tags), with the Spanish version of the text in its `es` block. `group` is the category it's listed under in the index: Food & Hospitality, Travel & Hotels, Retail & Shopping, Industry & Agro, Education, Apps & SaaS, Health & Fitness, Brands & Business or Portfolios (`GROUP_ORDER` sets the order, `UI.groups` the Spanish names). The canvas grows to fit however many projects there are and mixes categories so neighbouring tiles differ.
+- `TICKER`: the scrolling news line at the bottom, in English and Spanish.
+- `UI`: other interface text that the script writes, including the WhatsApp message wording.
 
 The Pricing page is built by `pricing.js` (styles in `pricing.css`). Everything you'd edit is at the top of that file:
 
@@ -47,7 +34,7 @@ The Pricing page is built by `pricing.js` (styles in `pricing.css`). Everything 
 
 The "bought separately" price and the savings percentage are worked out from the add-on prices, so they stay correct when you change a price.
 
-Screenshots are in `assets/work/`: `<slug>.webp` (1440×900, used in the drawer), plus `<slug>-sm.webp` (800×500) and `<slug>-xs.webp` (480×300) for the canvas, where phones and high-density screens pick the right size. The admin makes all three for you. To add a project by hand instead, add the three images and a `projects` entry with the same `slug` in `content.js`, then run:
+Screenshots are in `assets/work/`: `<slug>.webp` (1440×900, used in the drawer), plus `<slug>-sm.webp` (800×500) and `<slug>-xs.webp` (480×300) for the canvas, where phones and high-density screens pick the right size. To add a project, add the three images and a `PROJECTS` entry with the same `slug`, then run:
 
 ```bash
 node scripts/seo.js
