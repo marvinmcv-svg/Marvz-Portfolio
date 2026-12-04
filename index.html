@@ -717,8 +717,14 @@
   <div class="index__body" id="indexBody"></div>
 </aside>
 
-<main class="stage" id="stage" aria-label="Project canvas. Drag or scroll to explore, click a project to open it." data-i18n-attr="aria-label:stageLabel">
-  <div class="world" id="world"></div>
+<main class="stage" id="stage" tabindex="0" aria-label="Project ring. Drag, scroll or use the arrow keys to spin it, click a project to open it." data-i18n-attr="aria-label:stageLabel">
+  <canvas class="ring" id="ring" aria-hidden="true"></canvas>
+  <div class="ring__center" id="ringCenter">
+    <button class="ring__avatar" type="button" data-open="about" aria-label="About Marvin" data-i18n-attr="aria-label:avatarLabel">
+      <img src="/assets/avatar.webp" srcset="/assets/avatar-sm.webp 240w, /assets/avatar.webp 480w" sizes="200px" alt="" width="480" height="480" draggable="false">
+    </button>
+    <p class="ring__label" id="ringLabel" aria-live="polite"><strong>Marvin</strong><span class="mono">Founder · Marvz Studio</span></p>
+  </div>
 </main>
 
 <section class="hero" aria-label="Introduction" data-i18n-attr="aria-label:heroLabel">
@@ -727,7 +733,7 @@
   <div class="hero__actions">
     <button class="btn btn--red" type="button" data-open="contact" data-i18n="start">Start a project</button>
     <button class="btn btn--line" type="button" data-open="pricing" data-i18n="seePricing">See pricing</button>
-    <span class="mono hero__hint" id="heroHint">Drag to explore ↔</span>
+    <span class="mono hero__hint" id="heroHint">Drag to spin ↻</span>
   </div>
 </section>
 

@@ -1,6 +1,6 @@
 # Marvz Studio · Portfolio
 
-A bird's-eye, draggable canvas of every website and app I've built. Visitors can open any project in a detail drawer and click through to the live site. The layout is inspired by agency "labs" portfolios.
+A flat grey page with one ring of curved project cards and my avatar in the middle. The ring spins slowly. It has depth: one side leans toward you, and every few seconds a card sinks back, fades out and returns as the next project, so all of them come around. Visitors spin it by dragging, scrolling or using the arrow keys, hover a card to bring it forward, and click to open it in a detail drawer with a link to the live site.
 
 It's static HTML, CSS and JS with no build step, so it deploys as-is to Vercel, Netlify or GitHub Pages.
 
@@ -18,7 +18,7 @@ Everything lives at the top of `app.js`:
 
 - `CONFIG`: the WhatsApp number the "Start a project" funnel sends to (currently +591 77165787), plus optional email, Instagram, LinkedIn and GitHub links.
 - `SERVICES` and `EXTRAS`: the choices in steps 01 and 02 of the funnel, in English and Spanish.
-- `PROJECTS`: one entry per project (name, category, sector, type, url, tagline, description, languages, tags), with the Spanish version of the text in its `es` block. `group` is the category it's listed under in the index: Food & Hospitality, Travel & Hotels, Retail & Shopping, Industry & Agro, Education, Apps & SaaS, Health & Fitness, Brands & Business or Portfolios (`GROUP_ORDER` sets the order, `UI.groups` the Spanish names). The canvas grows to fit however many projects there are and mixes categories so neighbouring tiles differ.
+- `PROJECTS`: one entry per project (name, category, sector, type, url, tagline, description, languages, tags), with the Spanish version of the text in its `es` block. `group` is the category it's listed under in the index: Food & Hospitality, Travel & Hotels, Retail & Shopping, Industry & Agro, Education, Apps & SaaS, Health & Fitness, Brands & Business or Portfolios (`GROUP_ORDER` sets the order, `UI.groups` the Spanish names). Projects come around the ring in turn, mixed by category so neighbouring cards differ.
 - `TICKER`: the scrolling news line at the bottom, in English and Spanish.
 - `UI`: other interface text that the script writes, including the WhatsApp message wording.
 
@@ -34,7 +34,7 @@ The Pricing page is built by `pricing.js` (styles in `pricing.css`). Everything 
 
 The "bought separately" price and the savings percentage are worked out from the add-on prices, so they stay correct when you change a price.
 
-Screenshots are in `assets/work/`: `<slug>.webp` (1440×900, used in the drawer), plus `<slug>-sm.webp` (800×500) and `<slug>-xs.webp` (480×300) for the canvas, where phones and high-density screens pick the right size. To add a project, add the three images and a `PROJECTS` entry with the same `slug`, then run:
+Screenshots are in `assets/work/`: `<slug>.webp` (1440×900, used in the drawer), plus `<slug>-sm.webp` (800×500) for the ring and the list, and `<slug>-xs.webp` (480×300), which the ring uses on phones. To add a project, add the three images and a `PROJECTS` entry with the same `slug`, then run:
 
 ```bash
 node scripts/seo.js
@@ -44,8 +44,9 @@ This rewrites the structured data and the crawlable project list in `index.html`
 
 ## Features
 
-- An infinite, wrap-around canvas you can drag, scroll or move with the arrow keys. It has inertia and a gentle idle drift.
-- A project index grouped by sector. Hovering a project highlights its tile, and clicking flies the canvas to it.
+- The ring is drawn on a `<canvas>` (the `Orbit` section of `app.js`). Each screenshot is bent along the curve as thin strips. `SLOTS`, `BAND` and `SPAN` at the top of that section set how many cards are on the ring, how thick they are and the gap between them.
+- The avatar is `assets/avatar.webp` (480 px) and `assets/avatar-sm.webp` (240 px). Clicking it opens About. Under it, the name and role switch to the project you're pointing at.
+- A project index grouped by sector opens from **Index** in the header. Hovering a project brings it onto the ring and highlights it, and clicking turns the ring to it and opens it.
 - A project drawer with prev/next buttons and deep links (`/#helibol`).
 - A four-step "Start a project" funnel (what you need, details, about you, send). A phone mock-up previews the WhatsApp message live, and the last step opens WhatsApp with the message ready to send. A floating WhatsApp button opens the funnel too.
 - A Pricing page (also at `/#pricing`) built to sell: a headline and proof, three packages with the recommended one highlighted, how it works, a build-your-own list of add-ons with monthly care plans, a live quote in Bs or US$ that goes to WhatsApp, an FAQ, and a "help me choose" button.
@@ -108,7 +109,7 @@ The whole site, including the WhatsApp message, is in English and Spanish. Visit
 
 ## Test
 
-An end-to-end Playwright check runs the canvas, drawer, index, list view, About, Pricing, the case studies, the analytics events and the whole WhatsApp funnel on desktop, laptop, tablet and three phones. It then repeats the key flows in Spanish and switches between the two languages:
+An end-to-end Playwright check runs the ring, drawer, index, list view, About, Pricing, the case studies, the analytics events and the whole WhatsApp funnel on desktop, laptop, tablet and three phones. It then repeats the key flows in Spanish and switches between the two languages:
 
 ```bash
 python3 -m http.server 4173 &

@@ -20,7 +20,8 @@ const STATIC_ES = {
   start: "Empezar un proyecto",
   indexLabel: "Índice de proyectos",
   projects: "Proyectos",
-  stageLabel: "Lienzo de proyectos. Arrastra o desplázate para explorar y haz clic en un proyecto para abrirlo.",
+  stageLabel: "Anillo de proyectos. Arrástralo, desplázate o usa las flechas para girarlo y haz clic en un proyecto para abrirlo.",
+  avatarLabel: "Sobre Marvin",
 
   // Hero
   heroLabel: "Introducción",

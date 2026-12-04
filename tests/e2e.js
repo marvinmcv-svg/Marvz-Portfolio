@@ -50,34 +50,34 @@ async function run(browser, [dev, opts]) {
 
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.body.classList.contains("is-ready"), null, { timeout: 5000 });
-  await page.screenshot({ path: `${SHOTS}/${dev}-1-canvas.png` });
+  await page.screenshot({ path: `${SHOTS}/${dev}-1-ring.png` });
 
   // Layout: nothing spills past the viewport horizontally.
   const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(dev, "no horizontal page overflow", overflowX <= 0, `${overflowX}px`);
 
-  // Canvas tiles render with loaded images.
-  const tileImgs = await page.evaluate(() => [...document.querySelectorAll(".tile img")].slice(0, 18)
-    .every((i) => i.complete && i.naturalWidth > 0 || i.loading === "lazy"));
-  check(dev, "canvas tiles render", (await page.locator(".tile").count()) > 37 && tileImgs);
+  // The ring draws its project cards, with screenshots loaded.
+  await page.waitForFunction(() => slots.filter((s) => s.c.im).length >= 12, null, { timeout: 8000 }).catch(() => {});
+  check(dev, "ring renders project cards", await page.evaluate(() => slots.length === 16 && slots.filter((s) => s.c.im).length >= 12));
+  check(dev, "avatar shows in the middle", await page.evaluate(() => { const i = document.querySelector(".ring__avatar img"); return i.complete && i.naturalWidth > 0; }));
 
-  // Drag the canvas and confirm it moves.
-  const before = await page.locator(".tile").first().getAttribute("style");
-  const st = page.locator("#stage");
-  await page.mouse.move(vw / 2, 200); await page.mouse.down();
-  await page.mouse.move(vw / 2 - 160, 260, { steps: 8 }); await page.mouse.up();
+  // Drag around the centre and confirm the ring turns.
+  const before = await page.evaluate(() => rot);
+  const c0 = await page.evaluate(() => ({ x: L.cx, y: L.cy, R: L.R }));
+  await page.mouse.move(c0.x + c0.R, c0.y); await page.mouse.down();
+  await page.mouse.move(c0.x, c0.y + c0.R, { steps: 10 }); await page.mouse.up();
   await page.waitForTimeout(150);
-  check(dev, "canvas drags", before !== (await page.locator(".tile").first().getAttribute("style")));
+  await page.waitForFunction(() => Math.abs(vel) < 0.0005 && !tween, null, { timeout: 3000 }).catch(() => {});
+  check(dev, "ring spins when dragged", Math.abs((await page.evaluate(() => rot)) - before) > 0.5);
 
-  // Open a project from a visible tile.
-  // Pick a tile whose centre isn't covered by the index, hero or header.
+  // Open a project by tapping a card on the ring.
   const tileBox = await page.evaluate(() => {
-    for (const t of document.querySelectorAll(".tile[data-i]")) {
-      const r = t.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 3;
+    for (const s of slots) {
+      if (!s.c.p || !s.g || s.g.fog > 0.1) continue;
+      const r = (s.g.ri + s.g.ro) / 2, x = L.cx + Math.cos(s.g.a) * r, y = L.cy + Math.sin(s.g.a) * r;
       if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
       const hit = document.elementFromPoint(x, y);
-      if (hit && hit.closest(".tile") === t) return { x, y };
+      if (hit && hit.id === "ring" && hitTest(x, y) === s.c) return { x, y };
     }
     return null;
   });
@@ -85,7 +85,7 @@ async function run(browser, [dev, opts]) {
     if (touch) await page.touchscreen.tap(tileBox.x, tileBox.y); else await page.mouse.click(tileBox.x, tileBox.y);
     await page.waitForTimeout(300);
   }
-  check(dev, "tapping a tile opens its project", tileBox && (await isOpen("#drawer")));
+  check(dev, "tapping a card opens its project", tileBox && (await isOpen("#drawer")));
   const title = await page.locator("#dTitle").textContent();
   check(dev, "drawer shows project + live link", !!title && /^https:\/\//.test(await page.locator("#dLink").getAttribute("href")), title);
   await page.screenshot({ path: `${SHOTS}/${dev}-2-drawer.png` });
@@ -96,7 +96,7 @@ async function run(browser, [dev, opts]) {
   check(dev, "drawer closes", !(await isOpen("#drawer")));
 
   // Index (sidebar on desktop, toggle on mobile).
-  if (vw <= 860) await tap(page.locator("[data-toggle-index]"));
+  await tap(page.locator("[data-toggle-index]"));
   const item = page.locator(".index__item").nth(4);
   await tap(item);
   await page.waitForTimeout(1300);
@@ -335,7 +335,7 @@ async function runSpanish(browser, [dev, opts]) {
   const body = await page.evaluate(() => document.body.innerText);
   const leftovers = ["Start a project", "Drag to explore", "Swipe to explore", "List view", "Your project"].filter((w) => body.includes(w));
   check(d, "no English left on the page", leftovers.length === 0, leftovers.join(", "));
-  await page.screenshot({ path: `${SHOTS}/${dev}-es-1-canvas.png` });
+  await page.screenshot({ path: `${SHOTS}/${dev}-es-1-ring.png` });
 
   // Project drawer in Spanish.
   await page.evaluate(() => { location.hash = "#helibol"; });
