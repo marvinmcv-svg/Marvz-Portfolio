@@ -20,13 +20,15 @@ const STATIC_ES = {
   start: "Empezar un proyecto",
   indexLabel: "Índice de proyectos",
   projects: "Proyectos",
-  stageLabel: "Anillo de proyectos. Arrástralo, desplázate o usa las flechas para girarlo y haz clic en un proyecto para abrirlo.",
-  avatarLabel: "Sobre Marvin",
+  stageLabel: "Una sala 3D de proyectos. Arrastra un anillo para girarlo y haz clic en un proyecto para abrirlo.",
 
   // Hero
   heroLabel: "Introducción",
-  heroEyebrow: '<span class="dot"></span>Web + Producto + Marca',
-  heroTitle: "Sitios web y apps<br><em>hechos para rendir.</em>",
+  heroTitle: "Soy <em>Marvin.</em><br>Diseñador <em>web</em>.",
+  heroLeft: "Diseñador y desarrollador independiente en Santa Cruz, Bolivia. Sitios web, apps y marcas para restaurantes, hoteles, colegios, artistas y negocios en crecimiento.",
+  heroRight: "Cada tarjeta es un proyecto en vivo. Entra a la sala, gira los anillos y abre cualquiera.",
+  allWorks: "Todos los trabajos",
+  talk: "Hablemos",
 
   // List view
   listLabel: "Todos los proyectos",

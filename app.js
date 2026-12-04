@@ -541,7 +541,8 @@ const UI = {
     type: "Type", sector: "Sector", languages: "Languages", liveAt: "Live at",
     canvasView: ["Canvas view", "Canvas"], listView: ["List view", "List"], readCase: "Read the case study →",
     drag: "Drag to spin ↻", swipe: "Swipe to spin ↻",
-    ctaRing: "Your project here", ringName: "Marvin", ringRole: "Founder · Marvz Studio",
+    ctaRoom: ["Your project", "could be here."], ringName: "Marvin", roomAbout: "About me →",
+    roomEnter: "Scroll or tap to step inside ↓", roomDrag: "Drag a ring to spin it · hover a work to see it", roomSwipe: "Swipe a ring · tap a work",
     opening: "Opening WhatsApp…", needService: "Pick a service to continue.", needName: "Add your name so I know who's writing.",
     hi: "Hi Marvz! 👋", want: "*I'd like to start a project*", service: "Service", extras: "Extras", timeline: "Timeline",
     budget: "Budget", name: "Name", business: "Business", thanks: "Thanks!", from: "From", none: "None",
@@ -553,7 +554,8 @@ const UI = {
     type: "Tipo", sector: "Sector", languages: "Idiomas", liveAt: "En línea en",
     canvasView: ["Vista lienzo", "Lienzo"], listView: ["Vista lista", "Lista"], readCase: "Leer el caso de estudio →",
     drag: "Arrastra para girar ↻", swipe: "Desliza para girar ↻",
-    ctaRing: "Tu proyecto aquí", ringName: "Marvin", ringRole: "Fundador · Marvz Studio",
+    ctaRoom: ["Tu proyecto", "podría estar aquí."], ringName: "Marvin", roomAbout: "Sobre mí →",
+    roomEnter: "Desplázate o toca para entrar ↓", roomDrag: "Arrastra un anillo para girarlo · pasa sobre un trabajo para verlo", roomSwipe: "Desliza un anillo · toca un trabajo",
     opening: "Abriendo WhatsApp…", needService: "Elige un servicio para continuar.", needName: "Agrega tu nombre para saber quién escribe.",
     hi: "¡Hola Marvz! 👋", want: "*Quiero empezar un proyecto*", service: "Servicio", extras: "Extras", timeline: "Plazo",
     budget: "Presupuesto", name: "Nombre", business: "Negocio", thanks: "¡Gracias!", from: "De", none: "Ninguno",
@@ -641,366 +643,34 @@ function buildTicker() {
   $("#ticker").innerHTML = row + row;
 }
 
-/* ---------- Orbit: one ring of curved project cards ---------- */
-// Sixteen long, thin cards bent around a circle. The ring has depth: one side
-// leans toward you (bigger, further out), and now and then a card sinks back,
-// fades into the page and comes forward again as the next project. Spin it by
-// dragging around the centre, scrolling or with the arrow keys; it also turns
-// slowly by itself. Hover a card to bring it forward, click to open it.
+/* ---------- The 3D room ---------- */
+// The room itself is src/room.js, bundled into assets/room.js (`npm run room`).
+// It loads after this file and reads the projects, text and drawer from here.
 const stage = $("#stage");
-const ringCanvas = $("#ring");
-const ctx = ringCanvas.getContext("2d");
-const center = $("#ringCenter");
-const BG = [40, 40, 40];                  // page colour behind the ring (#282828)
-const SLOTS = 16;                         // cards around the ring
-const STEP = (Math.PI * 2) / SLOTS;
-const SPAN = 0.86;                        // share of STEP a card fills (the rest is gap)
-const BAND = 0.135;                       // card thickness, as a share of the radius
-// Every project, in round-robin category order, plus one "your project" card.
-let cards = [];
-let slots = [];                           // [{c, phase, period}]
-let queue = 0;                            // next card to bring in
-let L = {};                               // layout: vw, vh, cx, cy, R, dpr
-let rot = 0, vel = 0, tween = null, clock = 0;
-let dragging = false, hovering = false, needs = true;
-let hoverCard = null, litIndex = null;
-
-function buildCards() {
-  cards = CANVAS_ORDER.map((p) => ({ p, im: null, pop: 0 })).concat([{ p: null, pop: 0 }]);
-  cards.forEach((c, k) => {
-    c.k = k;
-    if (!c.p) return;
-    const im = new Image();
-    im.decoding = "async";
-    im.src = img(c.p, innerWidth < 600 ? "xs" : "sm");
-    im.onload = () => { c.im = im; needs = true; };
-  });
-  // Spread the cards: the "your project" card starts on the ring too.
-  const first = cards.slice(0, SLOTS - 1).concat([cards[cards.length - 1]]);
-  slots = first.map((c, j) => ({ c, phase: (j * 0.37) % 1, period: 11 + ((j * 7) % 9) }));
-  queue = SLOTS - 1;
-}
-const onRing = (c) => slots.some((s) => s.c === c);
-function nextCard() {
-  for (let n = 0; n < cards.length; n++) {
-    const c = cards[queue % cards.length];
-    queue++;
-    if (!onRing(c)) return c;
-  }
-  return cards[0];
-}
-
-function layout() {
-  const vw = innerWidth, vh = innerHeight;
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  const top = vw > 860 ? 60 : 56;
-  const bottom = vw > 860 ? 56 : 120;              // room for the small actions below
-  const availH = vh - top - bottom;
-  const cx = vw / 2, cy = top + availH / 2;
-  const R = Math.max(100, Math.min(vw * (vw > 860 ? 0.3 : 0.33), availH * (vw > 860 ? 0.36 : 0.42)));
-  L = { vw, vh, cx, cy, R, dpr };
-  ringCanvas.width = Math.round(vw * dpr);
-  ringCanvas.height = Math.round(vh * dpr);
-  ringCanvas.style.width = vw + "px";
-  ringCanvas.style.height = vh + "px";
-  center.style.setProperty("--cx", cx + "px");
-  center.style.setProperty("--cy", cy + "px");
-  center.style.setProperty("--av", Math.round(R * 0.5) + "px");
-  needs = true;
-}
-
-// A slot's place and depth right now. z > 0 is further away, z < 0 nearer.
-function geom(s, j) {
-  const a = -Math.PI / 2 + j * STEP + rot;
-  const tilt = 0.12 * Math.sin(a + 0.8 + 0.35 * Math.sin(clock * 0.21));
-  const c = s.phase % 1;
-  const dive = reduced ? 0 : c < 0.14 ? Math.sin((Math.PI * c) / 0.14) : 0;
-  const z = tilt + 0.75 * dive;
-  const k = 1 / (1 + z), pop = s.c.pop;
-  // A hovered card grows around where it is, so it stays under the pointer.
-  const r = L.R * k, band = L.R * BAND * k;
-  const ri = r - band * 0.12 * pop, ro = r + band * (1 + 0.3 * pop);
-  const half = (STEP * SPAN) / 2 * (1 + 0.06 * pop);
-  const fog = Math.max(0, Math.min(0.92, z * 1.25));
-  return { a, z, ri, ro, half, fog, dive };
-}
-
-function sector(g) {
-  ctx.beginPath();
-  ctx.arc(L.cx, L.cy, g.ro, g.a - g.half, g.a + g.half);
-  ctx.arc(L.cx, L.cy, g.ri, g.a + g.half, g.a - g.half, true);
-  ctx.closePath();
-}
-
-function drawCard(c, g) {
-  const lit = litIndex !== null ? c.p && c.p.i === litIndex : c === hoverCard;
-  const dimmed = (litIndex !== null || hoverCard) && !lit;
-  // Distance and dimming lay the page colour over the card (globalAlpha would
-  // show seams where the strips overlap).
-  const veil = 1 - (1 - g.fog) * (dimmed ? 0.45 : 1);
-
-  ctx.save();
-  sector(g);
-  ctx.shadowColor = `rgba(0,0,0,${0.5 * (1 - veil)})`;
-  ctx.shadowBlur = 18 * (0.6 + c.pop);
-  ctx.shadowOffsetY = 6;
-  ctx.fillStyle = c.p ? "#1c1c1c" : "#ff3831";
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  sector(g);
-  ctx.clip();
-  if (c.p && c.im) {
-    // Bend the screenshot along the arc as thin rotated strips, cropped like object-fit: cover.
-    const iw = c.im.naturalWidth, ih = c.im.naturalHeight;
-    const th = g.ro - g.ri, mid = ((g.ri + g.ro) / 2) * g.half * 2;
-    let sw = iw, sh = iw * (th / mid);
-    if (sh > ih) { sh = ih; sw = ih * (mid / th); }
-    const sx0 = (iw - sw) / 2, sy0 = Math.max(0, (ih - sh) * 0.3);
-    const n = Math.max(8, Math.min(48, Math.round((g.ro * g.half * 2) / 5)));
-    const da = (g.half * 2) / n;
-    for (let j = 0; j < n; j++) {
-      const aj = g.a - g.half + da * (j + 0.5);
-      ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
-      ctx.translate(L.cx, L.cy);
-      ctx.rotate(aj + Math.PI / 2);
-      const w = g.ro * da * 1.08 + 0.6;
-      ctx.drawImage(c.im, sx0 + (sw / n) * j, sy0, sw / n, sh, -w / 2, -g.ro, w, th);
-    }
-    ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
-  } else if (!c.p) {
-    // The "your project" card: its words follow the curve.
-    const text = t("ctaRing"), r = (g.ri + g.ro) / 2;
-    ctx.font = `600 100px "Inter Tight", sans-serif`;
-    // Measure letter by letter, the way curvedText sets it, so it never runs past the card.
-    const per100 = [...text].reduce((w, ch) => w + ctx.measureText(ch).width, 0) / 100;
-    const size = Math.max(4, Math.min((g.ro - g.ri) * 0.46, (r * g.half * 2 * 0.7) / per100));
-    ctx.fillStyle = "#181616";
-    ctx.font = `600 ${size}px "Inter Tight", sans-serif`;
-    curvedText(text, r + size * 0.35, g.a);
-  }
-  if (veil > 0.002) { ctx.fillStyle = `rgba(${BG},${veil})`; ctx.fillRect(0, 0, L.vw, L.vh); }
-  ctx.restore();
-
-  ctx.save();
-  sector(g);
-  ctx.lineWidth = lit ? 1.6 : 1;
-  ctx.strokeStyle = lit ? "#fffddb" : `rgba(255,253,219,${0.14 * (1 - veil)})`;
-  ctx.stroke();
-  ctx.restore();
-}
-
-function curvedText(text, r, mid) {
-  ctx.save();
-  ctx.textAlign = "center";
-  const chars = [...text], widths = chars.map((ch) => ctx.measureText(ch).width);
-  let a = mid - widths.reduce((x, y) => x + y, 0) / r / 2;
-  chars.forEach((ch, k) => {
-    a += widths[k] / 2 / r;
-    ctx.save();
-    ctx.translate(L.cx + Math.cos(a) * r, L.cy + Math.sin(a) * r);
-    ctx.rotate(a + Math.PI / 2);
-    ctx.fillText(ch, 0, 0);
-    ctx.restore();
-    a += widths[k] / 2 / r;
-  });
-  ctx.restore();
-}
-
-function draw() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, ringCanvas.width, ringCanvas.height);
-  ctx.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
-  slots.forEach((s, j) => (s.g = geom(s, j)));
-  // Far cards first, so nearer ones sit on top.
-  [...slots].sort((a, b) => b.g.z - a.g.z).forEach((s) => drawCard(s.c, s.g));
-  const lat = (17.7833 + rot * 0.01).toFixed(4);
-  $("#coords").textContent = `${lat}° S  63.1821° W`;
-}
-
-// Which card is under the pointer, nearest first.
-function hitTest(x, y) {
-  const dx = x - L.cx, dy = y - L.cy, pr = Math.hypot(dx, dy), pa = Math.atan2(dy, dx);
-  const near = slots.filter((s) => s.g && s.g.fog < 0.5).sort((a, b) => a.g.z - b.g.z);
-  for (const s of near) {
-    const g = s.g, d = Math.atan2(Math.sin(pa - g.a), Math.cos(pa - g.a));
-    if (Math.abs(d) <= g.half && pr >= g.ri - 4 && pr <= g.ro + 4) return s.c;
-  }
-  return null;
-}
-
-function setHover(c) {
-  if (c === hoverCard) return;
-  hoverCard = c;
-  hovering = !!c;
-  cursor.classList.toggle("is-on", !!c && !dragging);
-  stage.classList.toggle("is-over", !!c);
-  showLabel(c ? c.p : undefined);
-  needs = true;
-}
-
-// The words under the avatar: who I am, or the project being pointed at.
-function showLabel(p) {
-  const el = $("#ringLabel");
-  if (p === undefined && litIndex !== null) p = PROJECTS[litIndex];
-  if (p === undefined) {
-    el.innerHTML = `<strong>${t("ringName")}</strong><span class="mono">${t("ringRole")}</span>`;
-    center.classList.remove("is-project");
-  } else if (p === null) {
-    el.innerHTML = `<strong>${t("start")}</strong><span class="mono">${pad(PROJECTS.length + 1)} · ${t("open")}</span>`;
-    center.classList.add("is-project");
-  } else {
-    const q = loc(p);
-    el.innerHTML = `<strong>${q.name}</strong><span class="mono">${pad(q.i + 1)} · ${q.type}</span>`;
-    center.classList.add("is-project");
-  }
-}
-
-let lastT = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000 || 0);
-  lastT = now;
-  const paused = hovering || litIndex !== null || document.body.classList.contains("is-list") || drawerOpen() || document.hidden;
-  let moving = false;
-  if (tween) {
-    const k = Math.min(1, (now - tween.t0) / tween.dur);
-    rot = tween.from + tween.by * (1 - Math.pow(1 - k, 4));
-    moving = true;
-    if (k >= 1) { const cb = tween.cb; tween = null; cb && cb(); }
-  } else if (!dragging) {
-    if (Math.abs(vel) > 0.00005) { rot += vel; vel *= 0.94; moving = true; }
-    else if (!reduced && !paused) { rot += dt * 0.07; moving = true; }
-  }
-  if (!reduced && !paused) {
-    clock += dt;
-    // Cards sink back now and then; at the deepest point the next project takes over.
-    slots.forEach((s) => {
-      const before = s.phase % 1;
-      s.phase += dt / s.period;
-      const after = s.phase % 1;
-      if (before < 0.07 && after >= 0.07 && s.c !== hoverCard) s.c = nextCard();
-    });
-    moving = true;
-  }
-  for (const s of slots) {
-    const c = s.c;
-    const want = (litIndex !== null ? c.p && c.p.i === litIndex : c === hoverCard) ? 1 : 0;
-    if (Math.abs(c.pop - want) > 0.002) { c.pop += (want - c.pop) * (reduced ? 1 : 0.16); moving = true; }
-    else c.pop = want;
-  }
-  if (moving || needs) {
-    draw();
-    needs = false;
-    if (lastPointer && !dragging && moving && lastPointer.mouse) setHover(hitTest(lastPointer.x, lastPointer.y));
-  }
-  requestAnimationFrame(loop);
-}
-
-/* Pointer: spin by dragging around the centre, click a card to open it */
-let down = null, last = null, moved = 0, tapped = null, lastPointer = null;
-const angleAt = (x, y) => Math.atan2(y - L.cy, x - L.cx);
-stage.addEventListener("pointerdown", (e) => {
-  if (e.button !== 0 || e.target.closest(".ring__center")) return;
-  tween = null;
-  down = { card: hitTest(e.clientX, e.clientY) };
-  last = { a: angleAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY, t: performance.now() };
-  moved = 0; dragging = true; vel = 0;
-  stage.setPointerCapture(e.pointerId);
-});
-stage.addEventListener("pointermove", (e) => {
-  lastPointer = { x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse" };
-  if (!dragging) { if (e.pointerType === "mouse") setHover(hitTest(e.clientX, e.clientY)); return; }
-  const a = angleAt(e.clientX, e.clientY);
-  // Angles jump around near the centre, so ignore turning there.
-  const near = Math.hypot(e.clientX - L.cx, e.clientY - L.cy) < L.R * 0.2;
-  const da = near ? 0 : Math.atan2(Math.sin(a - last.a), Math.cos(a - last.a));
-  const now = performance.now(), dt = Math.max(1, now - last.t);
-  rot += da;
-  vel = (da / dt) * 16;
-  moved += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y);
-  last = { a, x: e.clientX, y: e.clientY, t: now };
-  if (moved > 6) { stage.classList.add("is-dragging"); cursor.classList.remove("is-on"); }
-  needs = true;
-});
-function endDrag(e) {
-  if (!dragging) return;
-  dragging = false;
-  stage.classList.remove("is-dragging");
-  if (performance.now() - last.t > 80 || reduced) vel = 0;
-  // A tap: open on the click that follows. Opening on pointerup let a touch's
-  // synthetic click land on the freshly shown scrim and close the drawer again.
-  tapped = moved < 6 && down && down.card && e.type === "pointerup" ? down.card : null;
-  if (tapped) vel = 0;
-  down = null;
-  if (e.pointerType !== "mouse") setHover(null);
-}
-stage.addEventListener("pointerup", endDrag);
-stage.addEventListener("pointercancel", endDrag);
-stage.addEventListener("pointerleave", () => { lastPointer = null; if (!dragging) setHover(null); });
-stage.addEventListener("wheel", (e) => {
-  e.preventDefault(); tween = null;
-  const k = e.deltaMode === 1 ? 32 : 1;
-  rot += ((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k) * 0.0025;
-  vel = 0; needs = true;
-}, { passive: false });
-stage.addEventListener("click", (e) => {
-  if (e.target.closest(".ring__center")) return;
-  const c = tapped;
-  tapped = null;
-  if (c) activateCard(c);
-});
-stage.addEventListener("keydown", (e) => {
-  const map = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
-  if (map[e.key]) { e.preventDefault(); spinBy(map[e.key] * STEP, 400); }
-});
-
-function activateCard(c) {
-  if (!c.p) return openOverlay("contact");
-  openProject(c.p.i);
-}
-
-/* Highlight + spin-to */
-// Put a project on the ring if it isn't there: it replaces the card nearest the top.
-function bringIn(i) {
-  let s = slots.find((x) => x.c.p && x.c.p.i === i);
-  if (s) return s;
-  const c = cards.find((x) => x.p && x.p.i === i);
-  if (!c) return null;
-  s = slots.map((x, j) => [x, Math.abs(Math.atan2(Math.sin(-Math.PI / 2 + j * STEP + rot + Math.PI / 2), Math.cos(-Math.PI / 2 + j * STEP + rot + Math.PI / 2)))])
-    .filter(([x]) => x.c !== hoverCard).sort((a, b) => a[1] - b[1])[0][0];
-  s.c = c;
-  needs = true;
-  return s;
-}
-function light(i) {
-  litIndex = i;
-  $$(".index__item").forEach((b) => b.classList.toggle("is-active", i !== null && +b.dataset.i === i));
-  if (i !== null) bringIn(i);
-  showLabel();
-  needs = true;
-}
-function spinBy(by, dur = 900, cb) {
-  if (reduced) { rot += by; needs = true; cb && cb(); return; }
-  tween = { from: rot, by, t0: performance.now(), dur, cb };
-}
-function focusTile(i) {
-  const s = bringIn(i);
-  if (!s) return openProject(i);
-  vel = 0;
-  light(i);
-  const j = slots.indexOf(s);
-  const a = -Math.PI / 2 + j * STEP + rot;
-  const by = -Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2));
-  spinBy(by, 900, () => { openProject(i); setTimeout(() => light(null), 400); });
-}
-
-/* Cursor bubble */
 const cursor = $("#cursor");
-addEventListener("pointermove", (e) => {
-  cursor.style.setProperty("--x", e.clientX + "px");
-  cursor.style.setProperty("--y", e.clientY + "px");
-}, { passive: true });
+window.PROJECTS_FOR_ROOM = () => CANVAS_ORDER.map((p) => ({ p })).concat([{ p: null }]);
+window.ROOM_TEXT = () => ({ cta: t("ctaRoom"), me: t("ringName"), about: t("roomAbout"), start: t("start"), open: t("open") });
+window.locProject = loc;
+window.trackRoom = track;
+const roomReady = () => window.room && window.room.ready;
+
+// Highlight a project from the index: its row turns so it faces you.
+function light(i) {
+  $$(".index__item").forEach((b) => b.classList.toggle("is-active", i !== null && +b.dataset.i === i));
+  if (roomReady()) window.room.light(i);
+}
+// Turn to a project, then open it.
+function focusTile(i) {
+  if (!roomReady()) return openProject(i);
+  window.room.focus(i, () => openProject(i));
+}
+// Before and after stepping inside, the hint under the room changes.
+function renderRoomHint() {
+  const inside = document.body.classList.contains("room-inside");
+  $("#roomHint").textContent = t(inside ? (matchMedia("(hover: none)").matches ? "roomSwipe" : "roomDrag") : "roomEnter");
+}
+new MutationObserver(renderRoomHint).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+$("[data-all-works]").addEventListener("click", () => viewBtn.click());
 
 /* ---------- Project drawer ---------- */
 const drawer = $("#drawer"), scrim = $("#scrim");
@@ -1258,7 +928,6 @@ function setLang(next, { boot = false } = {}) {
   document.documentElement.lang = lang;
   applyStaticText(lang); // i18n.js: page text, labels, placeholders, title and meta
   $$("[data-count]").forEach((el) => (el.textContent = PROJECTS.length));
-  $("#heroHint").textContent = t(matchMedia("(hover: none)").matches ? "swipe" : "drag");
   $$("[data-setlang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setlang === lang)));
   renderViewBtn();
   const canonical = $('link[rel="canonical"]');
@@ -1279,8 +948,7 @@ function setLang(next, { boot = false } = {}) {
   renderMessage();
   syncSteps();
   if (typeof renderPricing === "function") renderPricing();
-  showLabel();
-  needs = true;
+  renderRoomHint();
   if (drawerOpen()) openProject(current);
 }
 $$("[data-setlang]").forEach((b) => b.addEventListener("click", () => b.dataset.setlang !== lang && setLang(b.dataset.setlang)));
@@ -1293,10 +961,7 @@ buildList();
 buildTicker();
 buildContactLinks();
 buildFunnel();
-buildCards();
-layout();
-showLabel();
-requestAnimationFrame(loop);
+renderRoomHint();
 
 // Open a project when the hash changes (e.g. a shared /#helibol link on the open page).
 addEventListener("hashchange", () => {
@@ -1304,15 +969,6 @@ addEventListener("hashchange", () => {
   if (location.hash === "#start") return openOverlay("contact", "link");
   const p = PROJECTS.find((x) => x.slug === location.hash.slice(1));
   if (p && !(drawerOpen() && current === p.i)) focusTile(p.i);
-});
-
-let rt;
-addEventListener("resize", () => {
-  clearTimeout(rt);
-  rt = setTimeout(() => {
-    // Mobile browsers fire resize when the URL bar shows or hides; ignore small height changes.
-    if (innerWidth !== L.vw || Math.abs(innerHeight - L.vh) > 120) layout();
-  }, 120);
 });
 
 // Loader count-up, then reveal

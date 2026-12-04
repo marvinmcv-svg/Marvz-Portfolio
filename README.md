@@ -1,8 +1,8 @@
 # Marvz Studio · Portfolio
 
-A flat grey page with one ring of curved project cards and my avatar in the middle. The ring spins slowly. It has depth: one side leans toward you, and every few seconds a card sinks back, fades out and returns as the next project, so all of them come around. Visitors spin it by dragging, scrolling or using the arrow keys, hover a card to bring it forward, and click to open it in a detail drawer with a link to the live site.
+The landing page is a 3D room. It opens looking straight down into a round room whose walls are lined with project cards, with "I'm Marvin. A web designer." in the middle. Scrolling, swiping or clicking dives the camera down to eye level. Marvin's full-body 3D character stands on a rock in the centre, with three rows of curved project cards around him on glowing orange walls. Visitors drag a row to spin it, hover a card to see its name, and click to open the project in a large view with a link to the live site. **All works** switches to a list of every project.
 
-It's static HTML, CSS and JS with no build step, so it deploys as-is to Vercel, Netlify or GitHub Pages.
+The site is static HTML, CSS and JS. The only build step bundles the 3D room (`src/room.js`, using three.js) into `assets/room.js`, and that file is committed. The site deploys as-is.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ Everything lives at the top of `app.js`:
 
 - `CONFIG`: the WhatsApp number the "Start a project" funnel sends to (currently +591 77165787), plus optional email, Instagram, LinkedIn and GitHub links.
 - `SERVICES` and `EXTRAS`: the choices in steps 01 and 02 of the funnel, in English and Spanish.
-- `PROJECTS`: one entry per project (name, category, sector, type, url, tagline, description, languages, tags), with the Spanish version of the text in its `es` block. `group` is the category it's listed under in the index: Food & Hospitality, Travel & Hotels, Retail & Shopping, Industry & Agro, Education, Apps & SaaS, Health & Fitness, Brands & Business or Portfolios (`GROUP_ORDER` sets the order, `UI.groups` the Spanish names). Projects come around the ring in turn, mixed by category so neighbouring cards differ.
+- `PROJECTS`: one entry per project (name, category, sector, type, url, tagline, description, languages, tags), with the Spanish version of the text in its `es` block. `group` is the category it's listed under in the index: Food & Hospitality, Travel & Hotels, Retail & Shopping, Industry & Agro, Education, Apps & SaaS, Health & Fitness, Brands & Business or Portfolios (`GROUP_ORDER` sets the order, `UI.groups` the Spanish names). Projects are placed on the room's three rows in turn, mixed by category so neighbouring cards differ.
 - `TICKER`: the scrolling news line at the bottom, in English and Spanish.
 - `UI`: other interface text that the script writes, including the WhatsApp message wording.
 
@@ -34,7 +34,7 @@ The Pricing page is built by `pricing.js` (styles in `pricing.css`). Everything 
 
 The "bought separately" price and the savings percentage are worked out from the add-on prices, so they stay correct when you change a price.
 
-Screenshots are in `assets/work/`: `<slug>.webp` (1440×900, used in the drawer), plus `<slug>-sm.webp` (800×500) for the ring and the list, and `<slug>-xs.webp` (480×300), which the ring uses on phones. To add a project, add the three images and a `PROJECTS` entry with the same `slug`, then run:
+Screenshots are in `assets/work/`: `<slug>.webp` (1440×900, used in the project view), plus `<slug>-sm.webp` (800×500) for the room's cards and the list, and `<slug>-xs.webp` (480×300), which the cards use on phones. To add a project, add the three images and a `PROJECTS` entry with the same `slug`, then run:
 
 ```bash
 node scripts/seo.js
@@ -44,10 +44,18 @@ This rewrites the structured data and the crawlable project list in `index.html`
 
 ## Features
 
-- The ring is drawn on a `<canvas>` (the `Orbit` section of `app.js`). Each screenshot is bent along the curve as thin strips. `SLOTS`, `BAND` and `SPAN` at the top of that section set how many cards are on the ring, how thick they are and the gap between them.
-- The avatar is `assets/avatar.webp` (480 px) and `assets/avatar-sm.webp` (240 px). Clicking it opens About. Under it, the name and role switch to the project you're pointing at.
-- A project index grouped by sector opens from **Index** in the header. Hovering a project brings it onto the ring and highlights it, and clicking turns the ring to it and opens it.
-- A project drawer with prev/next buttons and deep links (`/#helibol`).
+- The 3D room is `src/room.js`. Constants at the top set the room's radius, the number of rows, the rock, and the character's height. The intro camera path is `SHOT`. After editing it, rebuild with:
+
+  ```bash
+  npm install      # once
+  npm run room     # writes assets/room.js
+  ```
+
+  Then bump the `?v=` number on the `assets/room.js` script tag in `index.html`, so visitors don't get the old cached copy.
+- The character is `assets/character.webp` (with `assets/character-sm.webp` for phones). It's a cut-out PNG render made from Marvin's photo, so a new image with a transparent background can replace it. Clicking the character opens About.
+- Browsers without WebGL get the list of all projects instead of the room.
+- A project index grouped by sector opens from **Index** in the header. Hovering a project highlights its card in the room, and clicking turns its row to it and opens it.
+- A project view with prev/next buttons and deep links (`/#helibol`).
 - A four-step "Start a project" funnel (what you need, details, about you, send). A phone mock-up previews the WhatsApp message live, and the last step opens WhatsApp with the message ready to send. A floating WhatsApp button opens the funnel too.
 - A Pricing page (also at `/#pricing`) built to sell: a headline and proof, three packages with the recommended one highlighted, how it works, a build-your-own list of add-ons with monthly care plans, a live quote in Bs or US$ that goes to WhatsApp, an FAQ, and a "help me choose" button.
 - An About overlay, a news ticker, and a List view.
@@ -66,7 +74,7 @@ Three projects have a full case study page: Haras La Alhambra, Fogo de Chão Ven
 
   The first command rewrites the pages in `work/`, and the second adds them to `sitemap.xml`.
 - Extra screenshots are in `assets/case/`, and the share images are `assets/case/<slug>-og.jpg`.
-- On the main site, the case studies appear at the top of the List view, and as a "Read the case study" button in the project drawer. That button shows for the projects listed in `CASE_STUDIES` at the top of `app.js`.
+- On the main site, the case studies appear at the top of the List view, and as a "Read the case study" button in the project view. That button shows for the projects listed in `CASE_STUDIES` at the top of `app.js`.
 - To add a case study, add an entry to `CASES` and its slug to `CASE_STUDIES`, then run both commands.
 
 ## Analytics
@@ -77,7 +85,7 @@ Page views (including each case study page) are counted on every Vercel plan. Th
 
 | Event | When | Extra data |
 | --- | --- | --- |
-| Project Open | A project drawer opens | project |
+| Project Open | A project opens | project |
 | Live Site Click / Case Study Click | A link to the live site or a case study is clicked | project |
 | Pricing Open | The Pricing overlay opens | from (header, hero, list, link, case-study) |
 | Package Chosen / Add-on Added | A package or add-on is picked | package / addon |
@@ -109,15 +117,15 @@ The whole site, including the WhatsApp message, is in English and Spanish. Visit
 
 ## Test
 
-An end-to-end Playwright check runs the ring, drawer, index, list view, About, Pricing, the case studies, the analytics events and the whole WhatsApp funnel on desktop, laptop, tablet and three phones. It then repeats the key flows in Spanish and switches between the two languages:
+An end-to-end Playwright check runs the 3D room (intro, dive, dragging a row, tapping a card), the project view, index, list view, About, Pricing, the case studies, the analytics events and the whole WhatsApp funnel on desktop, laptop, tablet and three phones. It then repeats the key flows in Spanish and switches between the two languages:
 
 ```bash
 python3 -m http.server 4173 &
-node tests/e2e.js            # MOTION=1 to run with animations on
+node tests/e2e.js            # MOTION=1 to run with animations on, ONLY=desktop,iphone for some devices
 ```
 
-Screenshots are saved to `tests/screenshots/`.
+Screenshots are saved to `tests/screenshots/`. Chromium runs with SwiftShader so the WebGL room renders headless.
 
 ## Deploy
 
-The Vercel project is connected to this repo, so every push deploys automatically.
+The Vercel project is connected to this repo, so every push deploys automatically. `vercel.json` turns off Vercel's install and build steps (the site is served from the repo root as-is), so remember to commit `assets/room.js` after `npm run room`.

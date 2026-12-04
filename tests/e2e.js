@@ -4,7 +4,8 @@
  *   node tests/e2e.js                  # or BASE_URL=https://… node tests/e2e.js
  *   MOTION=1 node tests/e2e.js         # with animations on
  *
- * Needs Playwright (`npm i -g playwright` or any global install). Screenshots go
+ * The landing page is a WebGL room (src/room.js); window.room exposes hooks the
+ * checks use. Needs Playwright (`npm i -g playwright` or any global install). Screenshots go
  * to tests/screenshots/. Exits non-zero if any check fails.
  */
 const { chromium, devices } = require("playwright");
@@ -47,53 +48,74 @@ async function run(browser, [dev, opts]) {
   const tap = (loc) => (touch ? loc.tap() : loc.click());
   const isOpen = (sel) => page.locator(sel).evaluate((el) => el.getAttribute("aria-hidden") === "false");
   const vw = page.viewportSize().width;
+  // Phones reach pricing from the list view; wider screens from the top bar.
+  const openPricing = async () => {
+    if (vw > 860) await tap(page.locator(".top__nav [data-open='pricing']"));
+    else { await tap(page.locator("[data-all-works]")); await page.locator(".list__cta [data-open='pricing']").scrollIntoViewIfNeeded(); await tap(page.locator(".list__cta [data-open='pricing']")); }
+    await page.waitForTimeout(350);
+  };
 
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.body.classList.contains("is-ready"), null, { timeout: 5000 });
-  await page.screenshot({ path: `${SHOTS}/${dev}-1-ring.png` });
+  await page.waitForFunction(() => window.room && window.room.ready, null, { timeout: 8000 }).catch(() => {});
+  check(dev, "3D room starts", await page.evaluate(() => !!(window.room && window.room.ready) && !document.body.classList.contains("no-webgl")));
+  check(dev, "intro says who I am", /Marvin/.test(await page.locator(".hero__title").textContent()) && (await page.locator(".hero__title").isVisible()));
+  await page.screenshot({ path: `${SHOTS}/${dev}-1-intro.png` });
 
   // Layout: nothing spills past the viewport horizontally.
   const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(dev, "no horizontal page overflow", overflowX <= 0, `${overflowX}px`);
 
-  // The ring draws its project cards, with screenshots loaded.
-  await page.waitForFunction(() => slots.filter((s) => s.c.im).length >= 12, null, { timeout: 8000 }).catch(() => {});
-  check(dev, "ring renders project cards", await page.evaluate(() => slots.length === 16 && slots.filter((s) => s.c.im).length >= 12));
-  check(dev, "avatar shows in the middle", await page.evaluate(() => { const i = document.querySelector(".ring__avatar img"); return i.complete && i.naturalWidth > 0; }));
+  // Step inside: scroll (or swipe) dives the camera down into the room.
+  if (touch) await page.evaluate(() => window.room.enter()); else { await page.mouse.move(vw / 2, 300); await page.mouse.wheel(0, 400); }
+  await page.waitForFunction(() => window.room.inside, null, { timeout: 6000 }).catch(() => {});
+  check(dev, "scrolling steps inside the room", await page.evaluate(() => window.room.inside && document.body.classList.contains("room-inside")));
+  await page.waitForFunction(() => window.room.loaded >= 30, null, { timeout: 10000 }).catch(() => {});
+  check(dev, "project cards load their screenshots", await page.evaluate(() => window.room.loaded >= 30), String(await page.evaluate(() => window.room.loaded)));
+  await page.waitForTimeout(1900);
+  await page.screenshot({ path: `${SHOTS}/${dev}-1-room.png` });
 
-  // Drag around the centre and confirm the ring turns.
-  const before = await page.evaluate(() => rot);
-  const c0 = await page.evaluate(() => ({ x: L.cx, y: L.cy, R: L.R }));
-  await page.mouse.move(c0.x + c0.R, c0.y); await page.mouse.down();
-  await page.mouse.move(c0.x, c0.y + c0.R, { steps: 10 }); await page.mouse.up();
-  await page.waitForTimeout(150);
-  await page.waitForFunction(() => Math.abs(vel) < 0.0005 && !tween, null, { timeout: 3000 }).catch(() => {});
-  check(dev, "ring spins when dragged", Math.abs((await page.evaluate(() => rot)) - before) > 0.5);
+  // Drag a row and confirm it turns.
+  const before = await page.evaluate(() => window.room.rows());
+  const y0 = Math.round(page.viewportSize().height * 0.42);
+  await page.mouse.move(vw * 0.75, y0); await page.mouse.down();
+  await page.mouse.move(vw * 0.3, y0, { steps: 12 }); await page.mouse.up();
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => window.room.rows());
+  check(dev, "rows spin when dragged", after.some((r, i) => Math.abs(r - before[i]) > 0.15));
+  await page.waitForTimeout(1500);
 
-  // Open a project by tapping a card on the ring.
-  const tileBox = await page.evaluate(() => {
-    for (const s of slots) {
-      if (!s.c.p || !s.g || s.g.fog > 0.1) continue;
-      const r = (s.g.ri + s.g.ro) / 2, x = L.cx + Math.cos(s.g.a) * r, y = L.cy + Math.sin(s.g.a) * r;
-      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
-      const hit = document.elementFromPoint(x, y);
-      if (hit && hit.id === "ring" && hitTest(x, y) === s.c) return { x, y };
+  // Open a project by tapping its card.
+  const findCard = () => page.evaluate(() => {
+    for (let i = 0; i < 37; i++) {
+      const s = window.room.screenOf(i);
+      // Skip the middle, where the character stands in front of the cards.
+      if (s && s.front && Math.abs(s.x - innerWidth / 2) > innerWidth * 0.18 && s.x > 40 && s.x < innerWidth - 40 && s.y > 90 && s.y < innerHeight - 90) return s;
     }
     return null;
   });
-  if (tileBox) {
-    if (touch) await page.touchscreen.tap(tileBox.x, tileBox.y); else await page.mouse.click(tileBox.x, tileBox.y);
+  let hit = await findCard();
+  // Narrow phones: if no card sits clear of the character, nudge the rows and look again.
+  for (let k = 0; !hit && k < 4; k++) {
+    await page.mouse.move(vw * 0.6, y0); await page.mouse.down();
+    await page.mouse.move(vw * 0.45, y0, { steps: 6 }); await page.mouse.up();
+    await page.waitForTimeout(1500);
+    hit = await findCard();
+  }
+  if (hit) {
+    if (touch) await page.touchscreen.tap(hit.x, hit.y); else await page.mouse.click(hit.x, hit.y);
+    await page.waitForFunction(() => document.querySelector("#drawer").getAttribute("aria-hidden") === "false", null, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
   }
-  check(dev, "tapping a card opens its project", tileBox && (await isOpen("#drawer")));
+  check(dev, "tapping a card opens its project", !!hit && (await isOpen("#drawer")));
   const title = await page.locator("#dTitle").textContent();
-  check(dev, "drawer shows project + live link", !!title && /^https:\/\//.test(await page.locator("#dLink").getAttribute("href")), title);
-  await page.screenshot({ path: `${SHOTS}/${dev}-2-drawer.png` });
+  check(dev, "project view shows project + live link", !!title && /^https:\/\//.test(await page.locator("#dLink").getAttribute("href")), title);
+  await page.screenshot({ path: `${SHOTS}/${dev}-2-project.png` });
   await tap(page.locator("#drawer [data-step='1']"));
-  check(dev, "drawer next button", (await page.locator("#dTitle").textContent()) !== title);
+  check(dev, "next project button", (await page.locator("#dTitle").textContent()) !== title);
   await tap(page.locator("#drawer [data-close]"));
-  await page.waitForTimeout(200);
-  check(dev, "drawer closes", !(await isOpen("#drawer")));
+  await page.waitForTimeout(300);
+  check(dev, "project view closes", !(await isOpen("#drawer")));
 
   // Index (sidebar on desktop, toggle on mobile).
   await tap(page.locator("[data-toggle-index]"));
@@ -103,8 +125,8 @@ async function run(browser, [dev, opts]) {
   check(dev, "index item flies to + opens project", await isOpen("#drawer"));
   await page.keyboard.press("Escape"); await page.waitForTimeout(150);
 
-  // List view.
-  await tap(page.locator("[data-view-toggle]"));
+  // List view from the "All works" pill.
+  await tap(page.locator("[data-all-works]"));
   check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === 37);
   const idx = await page.evaluate(() => ({ groups: document.querySelectorAll(".index__group").length, items: document.querySelectorAll(".index__item").length }));
   check(dev, "index lists every project in its category", idx.groups === 10 && idx.items === 37, `${idx.groups} groups, ${idx.items} items`);
@@ -116,6 +138,7 @@ async function run(browser, [dev, opts]) {
   await page.keyboard.press("Escape");
   if (vw <= 860) check(dev, "WhatsApp float shows in list view", await page.locator("#waFloat").isVisible());
   await tap(page.locator("[data-view-toggle]"));
+  check(dev, "back to the room", !(await page.evaluate(() => document.body.classList.contains("is-list"))));
 
   // About overlay.
   await tap(page.locator("[data-open='about']").first());
@@ -129,9 +152,8 @@ async function run(browser, [dev, opts]) {
   const headerOverflow = await page.evaluate(() => { const n = document.querySelector(".top"); return n.scrollWidth - n.clientWidth; });
   check(dev, "header fits", headerOverflow <= 0, `${headerOverflow}px`);
   if (vw > 860) check(dev, "Pricing link in the header", await page.locator(".top__nav [data-open='pricing']").isVisible());
-  await tap(page.locator(".hero [data-open='pricing']"));
-  await page.waitForTimeout(350);
-  check(dev, "pricing opens from hero", await isOpen("#pricing"));
+  await openPricing();
+  check(dev, "pricing opens", await isOpen("#pricing"));
   const total = () => page.locator("#qTotal").textContent();
   check(dev, "quote starts at the base site", (await total()) === "Bs 2,499");
   const stackTxt = await page.locator("#pStack").textContent();
@@ -195,10 +217,9 @@ async function run(browser, [dev, opts]) {
   await page.waitForTimeout(250);
 
   // ---- Start a project funnel ----
-  const cta = page.locator(".hero .btn--red");
-  await tap(cta);
+  await tap(page.locator(".top [data-open='contact']"));
   await page.waitForTimeout(350);
-  check(dev, "funnel opens from hero CTA", await isOpen("#contact"));
+  check(dev, "funnel opens from \"Let's talk\"", await isOpen("#contact"));
   const next = page.locator("#fNext");
 
   // Step 1 guard: can't continue without a service.
@@ -325,17 +346,23 @@ async function runSpanish(browser, [dev, opts]) {
   const touch = !!opts.hasTouch;
   const tap = (loc) => (touch ? loc.tap() : loc.click());
   const vw = page.viewportSize().width;
+  // Phones reach pricing from the list view; wider screens from the top bar.
+  const openPricing = async () => {
+    if (vw > 860) await tap(page.locator(".top__nav [data-open='pricing']"));
+    else { await tap(page.locator("[data-all-works]")); await page.locator(".list__cta [data-open='pricing']").scrollIntoViewIfNeeded(); await tap(page.locator(".list__cta [data-open='pricing']")); }
+    await page.waitForTimeout(350);
+  };
 
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.body.classList.contains("is-ready"), null, { timeout: 5000 });
   check(d, "browser language picks Spanish", (await page.evaluate(() => document.documentElement.lang)) === "es");
-  check(d, "hero and title in Spanish", /hechos para rendir/.test(await page.locator(".hero__title").textContent()) && /Sitios web/.test(await page.title()));
+  check(d, "hero and title in Spanish", /Diseñador/.test(await page.locator(".hero__title").textContent()) && /Sitios web/.test(await page.title()));
   const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   check(d, "no horizontal page overflow", overflowX <= 0, `${overflowX}px`);
   const body = await page.evaluate(() => document.body.innerText);
-  const leftovers = ["Start a project", "Drag to explore", "Swipe to explore", "List view", "Your project"].filter((w) => body.includes(w));
+  const leftovers = ["Start a project", "All works", "step inside", "Let's talk", "List view", "web designer"].filter((w) => body.includes(w));
   check(d, "no English left on the page", leftovers.length === 0, leftovers.join(", "));
-  await page.screenshot({ path: `${SHOTS}/${dev}-es-1-ring.png` });
+  await page.screenshot({ path: `${SHOTS}/${dev}-es-1-intro.png` });
 
   // Project drawer in Spanish.
   await page.evaluate(() => { location.hash = "#helibol"; });
@@ -345,7 +372,7 @@ async function runSpanish(browser, [dev, opts]) {
   await page.waitForTimeout(200);
 
   // Funnel builds a Spanish WhatsApp message.
-  await tap(page.locator(".hero .btn--red"));
+  await tap(page.locator(".top [data-open='contact']"));
   await page.waitForTimeout(350);
   await tap(page.locator(".choice", { hasText: "Tienda online" }));
   await tap(page.locator("#fNext"));
@@ -364,7 +391,7 @@ async function runSpanish(browser, [dev, opts]) {
   await tap(page.locator("[data-setlang='en']"));
   await page.waitForTimeout(200);
   const en = new URL(await page.locator("#waSend").getAttribute("href")).searchParams.get("text") || "";
-  check(d, "switching to English translates the page", (await page.evaluate(() => document.documentElement.lang)) === "en" && /built to perform/.test(await page.locator(".hero__title").textContent()));
+  check(d, "switching to English translates the page", (await page.evaluate(() => document.documentElement.lang)) === "en" && /web designer/i.test(await page.locator(".hero__title").textContent()));
   check(d, "funnel answers carry over to English", ["*Service:* Online shop (brand new)", "Online payments", "*Name:* Ana"].every((x) => en.includes(x)));
   await page.reload({ waitUntil: "networkidle" });
   check(d, "language choice sticks after reload", (await page.evaluate(() => document.documentElement.lang)) === "en");
@@ -374,8 +401,7 @@ async function runSpanish(browser, [dev, opts]) {
   check(d, "header fits in both languages", overflowEn <= 0 && vw > 0, `${overflowEn}px`);
 
   // Pricing in Spanish.
-  await tap(page.locator(".hero [data-open='pricing']"));
-  await page.waitForTimeout(350);
+  await openPricing();
   await tap(page.locator(".pkg [data-pkg='presence']"));
   const pes = new URL(await page.locator("#qWa").getAttribute("href")).searchParams.get("text") || "";
   check(d, "pricing in Spanish", /Deja de perder clientes/.test(await page.locator("#pricing h2").textContent()) &&
@@ -404,8 +430,9 @@ async function runSpanish(browser, [dev, opts]) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
-  for (const p of PROFILES) {
+  // SwiftShader gives headless Chromium WebGL for the 3D room.
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  for (const p of PROFILES.filter((x) => !process.env.ONLY || process.env.ONLY.split(",").includes(x[0]))) {
     try { await run(browser, p); } catch (e) { check(p[0], "run completed", false, e.message.split("\n")[0]); }
     try { await runSpanish(browser, p); } catch (e) { check(`${p[0]} · es`, "run completed", false, e.message.split("\n")[0]); }
   }

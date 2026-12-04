@@ -704,7 +704,7 @@
     <button class="link" type="button" data-view-toggle aria-pressed="false"><span class="hide-sm">List view</span><span class="show-sm">List</span></button>
     <button class="link" type="button" data-open="about" data-i18n="about">About</button>
     <button class="link nav__pricing" type="button" data-open="pricing" data-i18n="pricing">Pricing</button>
-    <button class="btn btn--red" type="button" data-open="contact" data-i18n="start">Start a project</button>
+    <button class="btn btn--red" type="button" data-open="contact" data-i18n="talk">Let&rsquo;s talk</button>
     <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:langGroup">
       <button type="button" data-setlang="en" aria-pressed="true" lang="en" aria-label="EN, English">EN</button>
       <button type="button" data-setlang="es" aria-pressed="false" lang="es" aria-label="ES, Español">ES</button>
@@ -717,26 +717,19 @@
   <div class="index__body" id="indexBody"></div>
 </aside>
 
-<main class="stage" id="stage" tabindex="0" aria-label="Project ring. Drag, scroll or use the arrow keys to spin it, click a project to open it." data-i18n-attr="aria-label:stageLabel">
-  <canvas class="ring" id="ring" aria-hidden="true"></canvas>
-  <div class="ring__center" id="ringCenter">
-    <button class="ring__avatar" type="button" data-open="about" aria-label="About Marvin" data-i18n-attr="aria-label:avatarLabel">
-      <img src="/assets/avatar.webp" srcset="/assets/avatar-sm.webp 240w, /assets/avatar.webp 480w" sizes="200px" alt="" width="480" height="480" draggable="false">
-    </button>
-    <p class="ring__label" id="ringLabel" aria-live="polite"><strong>Marvin</strong><span class="mono">Founder · Marvz Studio</span></p>
-  </div>
+<main class="stage" id="stage" tabindex="0" aria-label="A 3D room of projects. Drag a ring to spin it, click a project to open it." data-i18n-attr="aria-label:stageLabel">
+  <canvas class="room" id="room" aria-hidden="true"></canvas>
 </main>
-
+<div class="room-tip" id="roomTip" aria-hidden="true"></div>
 <section class="hero" aria-label="Introduction" data-i18n-attr="aria-label:heroLabel">
-  <p class="mono hero__eyebrow" data-i18n="heroEyebrow"><span class="dot"></span>Web + Product + Brand</p>
-  <h1 class="hero__title" data-i18n="heroTitle">Websites &amp; apps<br><em>built to perform.</em></h1>
-  <div class="hero__actions">
-    <button class="btn btn--red" type="button" data-open="contact" data-i18n="start">Start a project</button>
-    <button class="btn btn--line" type="button" data-open="pricing" data-i18n="seePricing">See pricing</button>
-    <span class="mono hero__hint" id="heroHint">Drag to spin ↻</span>
-  </div>
+  <h1 class="hero__title" data-i18n="heroTitle">I&rsquo;m <em>Marvin.</em><br>A <em>web</em> designer.</h1>
+  <p class="hero__side hero__side--l" data-i18n="heroLeft">Independent designer and developer in Santa Cruz, Bolivia. Websites, apps and brands for restaurants, hotels, schools, artists and growing businesses.</p>
+  <p class="hero__side hero__side--r" data-i18n="heroRight">Each card is a live project. Step inside the room, spin the rings and open any of them.</p>
 </section>
-
+<div class="roombar mono">
+  <span class="roombar__hint" id="roomHint">Scroll to step inside ↓</span>
+  <button class="pill" type="button" data-all-works><span aria-hidden="true">▦</span> <span data-i18n="allWorks">All works</span></button>
+</div>
 <section class="list" id="list" aria-label="All projects" data-i18n-attr="aria-label:listLabel" hidden>
   <div class="list__inner">
     <section class="cases" aria-labelledby="casesTitle">
@@ -779,15 +772,19 @@
       <img id="dImg" alt="" width="1440" height="900">
       <span class="drawer__visit mono" data-i18n="visitLive">Visit live ↗</span>
     </a>
-    <p class="mono drawer__sector" id="dSector"></p>
-    <h2 class="drawer__title" id="dTitle"></h2>
-    <p class="drawer__tagline" id="dTagline"></p>
-    <p class="drawer__desc" id="dDesc"></p>
-    <dl class="drawer__meta mono" id="dMeta"></dl>
-    <ul class="tags mono" id="dTags"></ul>
-    <div class="drawer__btns">
-      <a class="btn btn--cream" id="dLink" target="_blank" rel="noopener" data-i18n="visitSite">Visit the live site ↗</a>
-      <a class="btn btn--line" id="dCase" href="#" hidden data-i18n="readCase">Read the case study →</a>
+    <div class="drawer__head">
+      <p class="mono drawer__sector" id="dSector"></p>
+      <h2 class="drawer__title" id="dTitle"></h2>
+      <p class="drawer__tagline" id="dTagline"></p>
+    </div>
+    <div class="drawer__info">
+      <p class="drawer__desc" id="dDesc"></p>
+      <dl class="drawer__meta mono" id="dMeta"></dl>
+      <ul class="tags mono" id="dTags"></ul>
+      <div class="drawer__btns">
+        <a class="btn btn--cream" id="dLink" target="_blank" rel="noopener" data-i18n="visitSite">Visit the live site ↗</a>
+        <a class="btn btn--line" id="dCase" href="#" hidden data-i18n="readCase">Read the case study →</a>
+      </div>
     </div>
   </div>
 </aside>
@@ -967,5 +964,6 @@
 <script src="/i18n.js" defer></script>
 <script src="/app.js" defer></script>
 <script src="/pricing.js" defer></script>
+<script type="module" src="/assets/room.js?v=3"></script>
 </body>
 </html>

@@ -135,38 +135,6 @@ body.is-list .index { opacity: 0; pointer-events: none; transform: translateX(-2
   position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .stage.is-dragging { cursor: grabbing; }
-.stage.is-over { cursor: pointer; }
-.stage:focus-visible { outline: none; }
-.ring { position: absolute; inset: 0; display: block; }
-
-/* Avatar + label in the middle of the ring */
-.ring__center {
-  position: absolute; left: var(--cx, 50%); top: var(--cy, 50%); transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-  width: calc(var(--av, 160px) * 2); pointer-events: none;
-}
-.ring__avatar {
-  position: relative; width: var(--av, 160px); aspect-ratio: 1; border-radius: 50%; pointer-events: auto;
-  box-shadow: 0 0 0 1px var(--cream-15), 0 18px 50px rgba(0, 0, 0, .55);
-  transition: transform .6s var(--ease), box-shadow .4s;
-}
-.ring__avatar::before {
-  content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1px dashed var(--cream-15);
-  animation: orbit 40s linear infinite;
-}
-.ring__avatar img { width: 100%; height: 100%; border-radius: 50%; display: block; -webkit-user-drag: none; }
-.ring__avatar:hover { transform: scale(1.04); box-shadow: 0 0 0 1px var(--cream), 0 22px 60px rgba(0, 0, 0, .6); }
-.ring__avatar:focus-visible { outline: 2px solid var(--red); outline-offset: 6px; }
-.ring__center.is-project .ring__avatar { transform: scale(.92); }
-.ring__label { margin: calc(var(--av, 160px) * .12 + 6px) 0 0; display: flex; flex-direction: column; gap: 4px; min-height: 3.2em; }
-.ring__label strong {
-  font-weight: 500; font-size: clamp(15px, calc(var(--av, 160px) * .14), 24px); letter-spacing: -.02em; line-height: 1.1;
-  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.ring__label .mono { color: var(--cream-60); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
-@media (max-width: 860px) { .ring__label .mono { font-size: 9.5px; } .ring__label { min-height: 2.8em; } }
-@keyframes orbit { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ring__avatar::before { animation: none; } }
 .tile__img {
   position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden;
   background: var(--ink-3); box-shadow: .3rem .5rem 1.2rem 0 rgba(0, 0, 0, .45);
@@ -561,33 +529,137 @@ body:has(.overlay.is-open) .wa-float, body:has(.drawer.is-open) .wa-float { opac
 }
 
 /* ==========================================================================
-   Ring landing: a flat grey page with one ring of projects, the avatar in the
-   middle and only small controls around the edges. The project index opens
-   from the header instead of sitting on the left.
+   The 3D room (src/room.js). It opens looking down into the room, with the
+   intro text in the middle, then dives in. The rest of the page sits on top
+   as small controls: logo and menu above, a hint and "All works" below.
    ========================================================================== */
-body:not(.is-list) { background: #282828; }
-body:not(.is-list) .stage { background: #282828; }
+:root { --orange: #ff6a1f; }
+body:not(.is-list) { background: #1d1410; }
+.stage { background: radial-gradient(ellipse at 50% 50%, #3a1c0e 0%, #1d1410 60%, #120c09 100%); cursor: grab; }
+.stage.is-over { cursor: pointer; }
+.stage.is-dragging { cursor: grabbing; }
+.stage:focus-visible { outline: none; }
+/* Warm, banded glow around the rings during the intro, like heat haze. */
+.stage::before {
+  content: ""; position: absolute; inset: -10%; pointer-events: none; opacity: 0; transition: opacity 1.6s ease .5s;
+  background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 120, 50, .16) 0 4vmin, rgba(255, 120, 50, 0) 9vmin 14vmin),
+    radial-gradient(circle at 50% 50%, rgba(255, 130, 60, .55), rgba(120, 45, 15, .25) 45%, rgba(0, 0, 0, 0) 75%);
+}
+body.room-ready .stage::before { opacity: 1; }
+body.room-entering .stage::before, body.room-inside .stage::before { opacity: 0; transition-delay: 0s; }
+.room { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Header: small and quiet over the room */
 body:not(.is-list) .top { background: transparent; }
-body:not(.is-list) .ticker { display: none; }
-.brand { opacity: .85; }
+.top__coords { display: none; }
+.brand { font-size: 21px; }
+.top .btn--red { background: var(--orange); }
+.top .btn--red:hover { background: var(--cream); color: var(--ink); }
 [data-toggle-index] { display: inline; }
 body.is-list [data-toggle-index] { display: none; }
-.index { opacity: 0; pointer-events: none; transform: translateX(-12px); transition: opacity .35s, transform .45s var(--ease); bottom: 24px; z-index: 35; }
+.index { opacity: 0; pointer-events: none; transform: translateX(-12px); transition: opacity .35s, transform .45s var(--ease); bottom: 64px; z-index: 35; }
 body.index-open .index { opacity: 1; pointer-events: auto; transform: none; }
-/* The intro shrinks to a quiet line of actions under the ring. */
+body:not(.is-list) .ticker, body:not(.is-list) .wa-float { display: none; }
+
+/* Intro text in the middle of the rings */
 .hero {
-  left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); max-width: none; width: max-content;
-  padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 0;
+  position: fixed; inset: 0; z-index: 12; left: 0; bottom: 0; max-width: none; padding: 0; border: 0; border-radius: 0;
+  background: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none;
+  display: grid; place-items: center; transition: opacity .6s ease, transform 1s var(--ease);
+  opacity: 0;
 }
-.hero__eyebrow, .hero__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.hero__actions { margin: 0; gap: 12px; }
-.hero .btn { height: 38px; padding: 0 18px; font-size: 11px; }
-.hero .btn--line { border-color: var(--cream-15); color: var(--cream-60); }
-.hero__hint { color: var(--cream-30); }
-.wa-float { width: 48px; height: 48px; right: 18px; bottom: 18px; opacity: .9; }
+body.room-ready .hero { opacity: 1; }
+body.room-entering .hero, body.room-inside .hero { opacity: 0; transform: scale(.92); }
+body.is-list .hero { display: none; }
+.hero__title {
+  margin: 0; text-align: center; font-weight: 500; letter-spacing: -.035em; line-height: 1.02;
+  font-size: clamp(26px, 3.2vw, 46px); text-shadow: 0 2px 24px rgba(0, 0, 0, .45);
+}
+.hero__title em { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+.hero__side {
+  position: absolute; top: 50%; transform: translateY(-50%); width: min(230px, 18vw); margin: 0;
+  font-size: 12px; line-height: 1.45; color: var(--cream-60);
+}
+.hero__side--l { left: 4vw; }
+.hero__side--r { right: 4vw; text-align: right; }
+
+/* Bottom bar: hint on the left, "All works" on the right */
+.roombar {
+  position: fixed; z-index: 20; left: var(--gutter); right: var(--gutter); bottom: calc(14px + var(--safe-b));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none;
+}
+.roombar__hint { color: var(--cream-60); font-size: 11px; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.pill {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px;
+  background: rgba(20, 14, 10, .55); border: 1px solid var(--cream-15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+}
+.pill:hover { background: var(--cream); color: var(--ink); }
+body.is-list .roombar { display: none; }
+
+/* The label that follows the pointer over a card */
+.room-tip {
+  position: fixed; z-index: 50; top: 0; left: 0; pointer-events: none;
+  transform: translate3d(calc(var(--x, -200px) + 18px), calc(var(--y, -200px) + 16px), 0);
+  display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 10px;
+  background: rgba(16, 12, 10, .82); border: 1px solid var(--cream-15); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; transition: opacity .2s;
+}
+.room-tip.is-on { opacity: 1; }
+.room-tip strong { font-weight: 500; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+.room-tip span { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--cream-60); white-space: nowrap; }
+.cursor { display: none; }
+
+/* No WebGL: show the list instead */
+body.no-webgl .stage, body.no-webgl .hero, body.no-webgl .roombar, body.no-webgl [data-view-toggle] { display: none !important; }
+
+/* Project view: big and centred over the blurred room */
+.scrim { background: rgba(8, 7, 7, .62); backdrop-filter: blur(22px) saturate(.8); -webkit-backdrop-filter: blur(22px) saturate(.8); opacity: 1; }
+.drawer {
+  inset: 0; top: 0; right: 0; bottom: 0; width: auto; border: 0; border-radius: 0; background: none;
+  transform: none; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s;
+}
+.drawer.is-open { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.drawer__bar { border: 0; padding: 14px var(--gutter); color: var(--cream-60); }
+.drawer__nav { gap: 10px; }
+.drawer__nav .link, .drawer__nav .close {
+  display: inline-grid; place-items: center; min-width: 38px; height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--cream-15); background: rgba(20, 14, 10, .5);
+}
+.drawer__nav .link::after { display: none; }
+.drawer__scroll {
+  width: min(820px, 100%); margin: 0 auto; padding: 4px var(--gutter) 56px;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 36px; align-content: flex-start;
+}
+.drawer__shot { flex: 0 0 100%; width: 100%; }
+.drawer__head { flex: 1 1 260px; min-width: 0; }
+.drawer__info { flex: 1.25 1 320px; min-width: 0; }
+.drawer__shot { grid-column: 1 / -1; transform: translateY(14px) scale(.97); transition: transform .7s var(--ease); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+.drawer.is-open .drawer__shot { transform: none; }
+.drawer__sector { margin-top: 26px; }
+.drawer__title { font-weight: 500; font-size: clamp(28px, 3vw, 40px); }
+.drawer__tagline { font-size: 19px; }
+.drawer__desc { margin-top: 26px; font-size: 14.5px; line-height: 1.6; color: rgba(255, 253, 219, .86); }
+.drawer__meta { margin-top: 18px; }
+.drawer__btns { margin-top: 18px; }
 @media (max-width: 860px) {
-  .hero { left: 12px; right: 12px; width: auto; transform: none; bottom: calc(var(--safe-b) + 14px); padding: 0; }
-  .hero__actions { margin: 0; }
-  .hero .btn { height: 44px; }
-  .index { bottom: calc(var(--safe-b) + 14px); }
+  .hero__side { display: none; }
+  .hero__title { font-size: clamp(26px, 8vw, 36px); }
+  .roombar__hint { max-width: 62%; font-size: 10px; }
+  .top__nav .btn { display: inline-flex; height: 34px; padding: 0 12px; font-size: 10px; }
+  body:not(.is-list) .top__nav [data-view-toggle] { display: none; }
+  .index { bottom: calc(var(--safe-b) + 60px); }
+  .drawer { top: 0; border-radius: 0; transform: none; }
+  .drawer__scroll { padding: 4px 14px calc(32px + var(--safe-b)); }
+  .drawer__head, .drawer__info { flex-basis: 100%; }
+  .drawer__desc { margin-top: 16px; }
+}
+
+/* Very narrow phones (320–380px): keep the whole top bar on one line. */
+@media (max-width: 380px) {
+  .top { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .brand { font-size: 17px; }
+  .top__nav { gap: 0; margin-right: -6px; }
+  .top__nav .link { padding-left: 5px; padding-right: 5px; font-size: 10px; }
+  .top__nav .btn { padding: 0 9px; font-size: 9.5px; }
 }
