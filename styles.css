@@ -551,6 +551,11 @@ body.room-entering .stage::before, body.room-inside .stage::before { opacity: 0;
 
 /* Header: small and quiet over the room */
 body:not(.is-list) .top { background: transparent; }
+/* A soft dark fade behind the header so the logo and menu stay readable over the cards. */
+body:not(.is-list) .top::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: calc(100% + 56px); z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(18, 10, 6, .72), rgba(18, 10, 6, .38) 55%, rgba(18, 10, 6, 0));
+}
 .top__coords { display: none; }
 .brand { font-size: 21px; }
 .top .btn--red { background: var(--orange); }
@@ -646,6 +651,8 @@ body.no-webgl .stage, body.no-webgl .hero, body.no-webgl .roombar, body.no-webgl
   .hero__side { display: none; }
   .hero__title { font-size: clamp(26px, 8vw, 36px); }
   .roombar__hint { max-width: 62%; font-size: 10px; }
+  .roombar .pill { white-space: nowrap; flex: none; }
+  @media (max-width: 380px) { .roombar__hint { font-size: 9px; letter-spacing: .04em; } }
   .top__nav .btn { display: inline-flex; height: 34px; padding: 0 12px; font-size: 10px; }
   body:not(.is-list) .top__nav [data-view-toggle] { display: none; }
   .index { bottom: calc(var(--safe-b) + 60px); }

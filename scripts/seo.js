@@ -1,4 +1,4 @@
-/* Writes the SEO pieces that come from the PROJECTS list in app.js:
+/* Writes the SEO pieces that come from the PROJECTS list in content.js:
  *   - JSON-LD structured data in <head>
  *   - a <noscript> list of every project (what crawlers and no-JS visitors see)
  *   - sitemap.xml
@@ -9,8 +9,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://marvz-portfolio.vercel.app";
-const app = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
-const src = app.slice(app.indexOf("const PROJECTS"), app.indexOf("\n];", app.indexOf("const PROJECTS")) + 3);
+const content = fs.readFileSync(path.join(ROOT, "content.js"), "utf8");
+const src = content.slice(content.indexOf("const PROJECTS"), content.indexOf("\n];", content.indexOf("const PROJECTS")) + 3);
 const PROJECTS = new Function(`${src}; return PROJECTS;`)();
 
 const { CASES } = require("./case-studies.js");

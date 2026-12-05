@@ -15,6 +15,8 @@ const fs = require("fs");
 const BASE = process.env.BASE_URL || "http://localhost:4173/";
 const SHOTS = path.join(__dirname, "screenshots");
 const PHONE = "59177165787";
+// How many projects there are, read from content.js.
+const N = (fs.readFileSync(path.join(__dirname, "..", "content.js"), "utf8").match(/^\s+slug: "/gm) || []).length;
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const results = [];
@@ -86,14 +88,14 @@ async function run(browser, [dev, opts]) {
   await page.waitForTimeout(1500);
 
   // Open a project by tapping its card.
-  const findCard = () => page.evaluate(() => {
-    for (let i = 0; i < 37; i++) {
+  const findCard = () => page.evaluate((N) => {
+    for (let i = 0; i < N; i++) {
       const s = window.room.screenOf(i);
       // Skip the middle, where the character stands in front of the cards.
       if (s && s.front && Math.abs(s.x - innerWidth / 2) > innerWidth * 0.18 && s.x > 40 && s.x < innerWidth - 40 && s.y > 90 && s.y < innerHeight - 90) return s;
     }
     return null;
-  });
+  }, N);
   let hit = await findCard();
   // Narrow phones: if no card sits clear of the character, nudge the rows and look again.
   for (let k = 0; !hit && k < 4; k++) {
@@ -127,9 +129,9 @@ async function run(browser, [dev, opts]) {
 
   // List view from the "All works" pill.
   await tap(page.locator("[data-all-works]"));
-  check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === 37);
+  check(dev, "list view shows all projects", (await page.locator("#listGrid .card").count()) === N);
   const idx = await page.evaluate(() => ({ groups: document.querySelectorAll(".index__group").length, items: document.querySelectorAll(".index__item").length }));
-  check(dev, "index lists every project in its category", idx.groups === 10 && idx.items === 37, `${idx.groups} groups, ${idx.items} items`);
+  check(dev, "index lists every project in its category", idx.groups === 10 && idx.items === N, `${idx.groups} groups, ${idx.items} items`);
   await page.screenshot({ path: `${SHOTS}/${dev}-3-list.png` });
   await page.locator("#listGrid .card").nth(36).scrollIntoViewIfNeeded();
   await tap(page.locator("#listGrid .card").nth(36));
