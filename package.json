@@ -1,0 +1,13 @@
+{
+  "name": "marvz-portfolio",
+  "private": true,
+  "description": "Static site. The only build step bundles the 3D room (src/room.js) into assets/room.js.",
+  "scripts": {
+    "room": "esbuild src/room.js --bundle --minify --format=esm --target=es2020 --outfile=assets/room.js",
+    "test": "node tests/e2e.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.187.0"
+  }
+}

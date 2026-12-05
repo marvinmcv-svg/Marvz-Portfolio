@@ -3,7 +3,7 @@
    A sales page: promise, proof, three packages, how it works, build your own,
    monthly care, a live quote that opens WhatsApp, and an FAQ.
    All prices are in bolivianos (Bs). Edit prices and text below.
-   Loaded after app.js and uses its globals: lang, CONFIG, $, $$, esc, track, reduced.
+   Loaded after content.js and app.js and uses their globals: lang, CONFIG, PROJECTS, $, $$, esc, track, reduced.
    ========================================================================== */
 
 const PRICING = {
